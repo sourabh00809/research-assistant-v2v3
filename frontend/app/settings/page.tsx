@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { postApi } from "../../lib/api";
-import { useUser, useAuth } from "@clerk/nextjs";
+import { useUser, useAuth } from "../../components/AuthProvider";
+import { createClient } from "../../lib/supabase/client";
 import { Panel, LoadingSpinner } from "../../components/ui";
 import SidebarLayout from "../../components/SidebarLayout";
 
@@ -66,12 +67,14 @@ export default function SettingsPage() {
     }
     setChangingPassword(true);
     try {
-      await user?.updatePassword({ currentPassword, newPassword });
+      const supabase = createClient();
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
       showMessage("Password changed successfully.");
       setCurrentPassword("");
       setNewPassword("");
     } catch (err: any) {
-      showMessage(err?.errors?.[0]?.message || "Failed to change password.", "error");
+      showMessage(err?.message || "Failed to change password.", "error");
     }
     setChangingPassword(false);
   }
@@ -83,10 +86,13 @@ export default function SettingsPage() {
     }
     setDeleting(true);
     try {
-      await user?.delete();
+      const supabase = createClient();
+      const { error } = await supabase.rpc("delete_user_account");
+      if (error) throw error;
+      await supabase.auth.signOut();
       router.replace("/");
     } catch (err: any) {
-      showMessage(err?.errors?.[0]?.message || "Failed to delete account.", "error");
+      showMessage(err?.message || "Failed to delete account.", "error");
       setDeleting(false);
     }
   }

@@ -107,6 +107,11 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
   return headers;
 }
 
+export async function getSessionToken(): Promise<string | null> {
+  if (_getToken) return _getToken();
+  return null;
+}
+
 export async function api<T>(path: string): Promise<T> {
   const headers = await getAuthHeaders();
   const response = await fetch(path, { credentials: "include", headers });

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import type { Project, AgentAudit, AgentRun } from "../../lib/api";
 import { api, postApi } from "../../lib/api";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "../../components/AuthProvider";
 import { Panel, EmptyState, LoadingSpinner } from "../../components/ui";
 import SidebarLayout from "../../components/SidebarLayout";
 import AgentRunCard from "../../components/AgentRunCard";

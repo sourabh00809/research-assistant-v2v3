@@ -17,7 +17,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import type { Project } from "../../../../lib/api";
 import { api } from "../../../../lib/api";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "../../../../components/AuthProvider";
 import { Panel, LoadingSpinner } from "../../../../components/ui";
 import SidebarLayout from "../../../../components/SidebarLayout";
 

@@ -3,7 +3,7 @@
 import { useParams, useRouter } from "next/navigation";
 import useSWR from "swr";
 import type { Project } from "../../../../lib/api";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "../../../../components/AuthProvider";
 import { api } from "../../../../lib/api";
 import { Panel, EmptyState, StatusBadge, LoadingSpinner } from "../../../../components/ui";
 import SidebarLayout from "../../../../components/SidebarLayout";

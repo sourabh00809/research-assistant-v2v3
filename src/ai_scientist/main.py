@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .agents import ResearchOrchestrator
 from .ai_providers import build_provider
-from .clerk import ClerkVerifier
+from .supabase_auth import SupabaseAuthVerifier
 from .config import settings
 from .object_storage import ObjectStore
 from .routes._auth import auth_middleware
@@ -44,19 +44,14 @@ ORCHESTRATOR = ResearchOrchestrator(ai_provider=build_provider(settings.ai_provi
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 OBJECT_STORE = ObjectStore()
 
-CLERK_VERIFIER: ClerkVerifier | None = None
-if settings.clerk_publishable_key:
-    import base64
+AUTH_VERIFIER: SupabaseAuthVerifier | None = None
+if settings.supabase_url:
     try:
-        encoded = settings.clerk_publishable_key.removeprefix("pk_test_").rstrip("$")
-        domain = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)).decode("utf-8")
-        jwks_url = f"https://{domain}/.well-known/jwks.json"
-        issuer = f"https://{domain}"
-        CLERK_VERIFIER = ClerkVerifier(jwks_url=jwks_url, issuer=issuer)
+        AUTH_VERIFIER = SupabaseAuthVerifier(settings.supabase_url)
     except Exception as exc:
-        logger.warning("Failed to init Clerk verifier: %s", exc)
+        logger.warning("Failed to init auth verifier: %s", exc)
 
-init_app(STORE, ORCHESTRATOR, OBJECT_STORE, CLERK_VERIFIER, BASE_DIR)
+init_app(STORE, ORCHESTRATOR, OBJECT_STORE, AUTH_VERIFIER, BASE_DIR)
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):

@@ -11,23 +11,23 @@ from ._state import state
 _API_PROJECT_PATH = re.compile(r"^/api/(v\d/)?projects/(?P<project_id>[^/]+)(?:/|$)")
 
 
-def current_clerk_user(request: Request):
+def current_auth_user(request: Request):
     auth_header = request.headers.get("Authorization", "")
     if not auth_header.startswith("Bearer "):
         return None
     token = auth_header.removeprefix("Bearer ")
-    if state.clerk_verifier:
-        return state.clerk_verifier.verify(token)
+    if state.auth_verifier:
+        return state.auth_verifier.verify(token)
     return None
 
 
 def require_project_access(request: Request, project_id: str, minimum_role: str = "viewer") -> None:
     if settings.disable_auth:
         return
-    clerk_user = current_clerk_user(request)
-    if not clerk_user:
+    auth_user = current_auth_user(request)
+    if not auth_user:
         raise HTTPException(status_code=401, detail="Authentication required")
-    require_role(clerk_user.role, minimum_role)
+    require_role(auth_user.role, minimum_role)
 
 
 async def auth_middleware(request: Request, call_next):

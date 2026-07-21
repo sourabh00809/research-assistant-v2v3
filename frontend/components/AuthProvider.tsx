@@ -1,21 +1,85 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
-import { ClerkProvider, useAuth } from "@clerk/nextjs";
+import { createClient } from "../lib/supabase/client";
+import { useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { setTokenProvider } from "../lib/api";
 
-function TokenSetter({ children }: { children: ReactNode }) {
+interface AuthUser {
+  id: string;
+  email: string;
+  primaryEmailAddress?: { emailAddress: string };
+  user_metadata?: { name?: string };
+}
+
+interface AuthContextValue {
+  user: AuthUser | null;
+  isLoaded: boolean;
+  isSignedIn: boolean;
+  getToken: () => Promise<string | null>;
+}
+
+const AuthContext = createContext<AuthContextValue>({
+  user: null,
+  isLoaded: false,
+  isSignedIn: false,
+  getToken: async () => null,
+});
+
+function toAuthUser(u: { id: string; email?: string | null } | null): AuthUser | null {
+  if (!u) return null;
+  return {
+    id: u.id,
+    email: u.email ?? "",
+    primaryEmailAddress: u.email ? { emailAddress: u.email } : undefined,
+  };
+}
+
+function TokenSetter() {
   const { getToken } = useAuth();
   useEffect(() => {
-    setTokenProvider(() => getToken({ template: "supabase" }));
+    setTokenProvider(getToken);
   }, [getToken]);
-  return <>{children}</>;
+  return null;
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const router = useRouter();
+  const supabase = createClient();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(toAuthUser(session?.user ?? null));
+      setIsLoaded(true);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(toAuthUser(session?.user ?? null));
+      setIsLoaded(true);
+      router.refresh();
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const getToken = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    return session?.access_token ?? null;
+  };
+
   return (
-    <ClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}>
-      <TokenSetter>{children}</TokenSetter>
-    </ClerkProvider>
+    <AuthContext.Provider value={{ user, isLoaded, isSignedIn: !!user, getToken }}>
+      <TokenSetter />
+      {children}
+    </AuthContext.Provider>
   );
 }
+
+export const useAuth = () => useContext(AuthContext);
+
+export const useUser = () => {
+  const { user } = useContext(AuthContext);
+  return { user, isLoaded: useContext(AuthContext).isLoaded, isSignedIn: !!user };
+};

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
 import type { Project, AdminHealth } from "../../lib/api";
-import { useUser, useAuth } from "@clerk/nextjs";
+import { useUser, useAuth } from "../../components/AuthProvider";
 import { api, postApi } from "../../lib/api";
 import { MetricCard, Panel, EmptyState, LoadingSpinner, ErrorBanner } from "../../components/ui";
 import SidebarLayout from "../../components/SidebarLayout";

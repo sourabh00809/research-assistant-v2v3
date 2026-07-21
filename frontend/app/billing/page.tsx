@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "../../components/AuthProvider";
 import { api, postApi } from "../../lib/api";
 import { Panel, LoadingSpinner } from "../../components/ui";
 import { PaymentModal } from "../../components/PaymentModal";

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "../components/AuthProvider";
 import { LoadingSpinner } from "../components/ui";
 
 export default function Home() {

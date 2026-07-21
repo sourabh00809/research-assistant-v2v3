@@ -61,8 +61,6 @@ class Settings:
         self.limit_team_agent_runs = int(os.getenv("AI_SCIENTIST_LIMIT_TEAM_AGENT_RUNS", "5000"))
         self.limit_team_projects = int(os.getenv("AI_SCIENTIST_LIMIT_TEAM_PROJECTS", "1000"))
         self.limit_team_storage_mb = int(os.getenv("AI_SCIENTIST_LIMIT_TEAM_STORAGE_MB", "100000"))
-        self.clerk_secret_key = os.getenv("CLERK_SECRET_KEY", "")
-        self.clerk_publishable_key = os.getenv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "")
         self.resend_api_key = os.getenv("RESEND_API_KEY", "")
         self.admin_email = os.getenv("AI_SCIENTIST_ADMIN_EMAIL", "")
 
