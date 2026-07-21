@@ -68,6 +68,7 @@ export default function SettingsPage() {
     setChangingPassword(true);
     try {
       const supabase = createClient();
+      if (!supabase) throw new Error("Auth not available.");
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
       showMessage("Password changed successfully.");
@@ -87,6 +88,7 @@ export default function SettingsPage() {
     setDeleting(true);
     try {
       const supabase = createClient();
+      if (!supabase) throw new Error("Auth not available.");
       const { error } = await supabase.rpc("delete_user_account");
       if (error) throw error;
       await supabase.auth.signOut();

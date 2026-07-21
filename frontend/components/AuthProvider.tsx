@@ -1,6 +1,6 @@
 "use client";
 
-import { createClient } from "../lib/supabase/client";
+import { initClient, createClient } from "../lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { setTokenProvider } from "../lib/api";
@@ -47,25 +47,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const router = useRouter();
-  const supabase = createClient();
 
   useEffect(() => {
-    if (!supabase) { setIsLoaded(true); return; }
-    supabase.auth.getSession().then(({ data: { session } }: any) => {
-      setUser(toAuthUser(session?.user ?? null));
-      setIsLoaded(true);
+    initClient().then(() => {
+      const supabase = createClient();
+      if (!supabase) { setIsLoaded(true); return; }
+      supabase.auth.getSession().then(({ data: { session } }: any) => {
+        setUser(toAuthUser(session?.user ?? null));
+        setIsLoaded(true);
+      });
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
+        setUser(toAuthUser(session?.user ?? null));
+        setIsLoaded(true);
+        router.refresh();
+      });
+      return () => subscription.unsubscribe();
     });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
-      setUser(toAuthUser(session?.user ?? null));
-      setIsLoaded(true);
-      router.refresh();
-    });
-
-    return () => subscription.unsubscribe();
   }, []);
 
   const getToken = async () => {
+    const supabase = createClient();
     if (!supabase) return null;
     const { data: { session } } = await supabase.auth.getSession();
     return session?.access_token ?? null;

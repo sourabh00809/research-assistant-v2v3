@@ -8,7 +8,6 @@ type Tab = "signin" | "signup";
 
 export default function AuthCard() {
   const router = useRouter();
-  const supabase = createClient();
   const [tab, setTab] = useState<Tab>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,6 +20,8 @@ export default function AuthCard() {
     setError("");
     if (!email || !password) { setError("Email and password are required."); return; }
     setLoading(true);
+    const supabase = createClient();
+    if (!supabase) { setError("Auth not available."); setLoading(false); return; }
     const { error: err } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (err) { setError(err.message); return; }
@@ -33,6 +34,8 @@ export default function AuthCard() {
     if (!name || !email || !password) { setError("All fields are required."); return; }
     if (password.length < 6) { setError("Password must be at least 6 characters."); return; }
     setLoading(true);
+    const supabase = createClient();
+    if (!supabase) { setError("Auth not available."); setLoading(false); return; }
     const { error: err } = await supabase.auth.signUp({
       email,
       password,
@@ -45,6 +48,8 @@ export default function AuthCard() {
 
   async function handleGoogle() {
     setError("");
+    const supabase = createClient();
+    if (!supabase) { setError("Auth not available."); return; }
     await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback` } });
   }
 
