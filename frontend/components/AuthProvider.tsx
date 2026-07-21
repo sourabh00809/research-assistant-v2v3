@@ -50,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const supabase = createClient();
 
   useEffect(() => {
+    if (!supabase) { setIsLoaded(true); return; }
     supabase.auth.getSession().then(({ data: { session } }: any) => {
       setUser(toAuthUser(session?.user ?? null));
       setIsLoaded(true);
@@ -65,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const getToken = async () => {
+    if (!supabase) return null;
     const { data: { session } } = await supabase.auth.getSession();
     return session?.access_token ?? null;
   };

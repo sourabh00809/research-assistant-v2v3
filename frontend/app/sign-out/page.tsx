@@ -10,6 +10,7 @@ export default function SignOutPage() {
   const supabase = createClient();
 
   useEffect(() => {
+    if (!supabase) { router.replace("/login"); return; }
     supabase.auth.signOut().then(() => router.replace("/login"));
   }, []);
 
