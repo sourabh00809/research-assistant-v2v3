@@ -676,7 +676,7 @@ class TenantUser(BaseModel):
     name: str = ""
     role: Literal["owner", "admin", "member", "viewer"] = "owner"
     password_hash: str = ""
-    provider: Literal["password", "google", "github", "orcid", "local"] = "local"
+    provider: Literal["password", "local"] = "local"
     created_at: str
 
 
