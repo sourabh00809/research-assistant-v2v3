@@ -323,10 +323,21 @@ class PostgresStore:
         )
 
     def _connect(self):
+        import socket
         import psycopg
         from psycopg.rows import dict_row
 
-        return psycopg.connect(self.database_url, row_factory=dict_row)
+        url = self.database_url
+        head, sep, rest = url.partition("://")
+        if sep:
+            auth, _, hostport = rest.rpartition("@")  # auth is '' if no @
+            host, _, port = hostport.partition(":")
+            if host:
+                ip = socket.getaddrinfo(host, int(port) if port else 5432, socket.AF_INET)[0][4][0]
+                hostport = f"{ip}" + (f":{port}" if port else "")
+                rest = f"{auth}@{hostport}" if auth else hostport
+                url = f"{head}://{rest}"
+        return psycopg.connect(url, row_factory=dict_row)
 
     def _execute(self, sql: str, params: tuple | None = None) -> None:
         with self._connect() as conn:
