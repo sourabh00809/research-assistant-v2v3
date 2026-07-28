@@ -3,7 +3,6 @@ FROM python:3.11-slim
 WORKDIR /app
 
 ENV PYTHONPATH=/app/src
-ENV AI_SCIENTIST_DISABLE_AUTH=1
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl ca-certificates \
