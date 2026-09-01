@@ -75,18 +75,19 @@ export default function Sidebar() {
   if (!isSignedIn) return null;
 
   return (
-    <aside className="flex w-60 flex-col border-r border-slate-200 bg-white dark:border-slate-700/50 dark:bg-slate-800/95">
-      <div className="border-b border-slate-200 px-4 py-4 dark:border-slate-700/50">
+    <aside className="flex w-[248px] shrink-0 flex-col border-r border-[hsl(var(--border))] bg-white dark:bg-[#0E1111]">
+      <div className="border-b border-[hsl(var(--border))] px-4 py-4">
         <div className="flex items-center justify-between">
           <div className="min-w-0 flex-1">
-            <Link href="/projects" className="text-xs font-bold uppercase tracking-wide text-emerald-700 hover:text-emerald-600 dark:text-emerald-400 dark:hover:text-emerald-300">
-              Research Assistant
+            <Link href="/" className="flex items-baseline gap-1.5">
+              <span className="font-display text-[15px] font-black tracking-[-0.02em]">Research</span>
+              <span className="font-mono text-[9px] tracking-[0.16em] uppercase opacity-50">Assistant 02</span>
             </Link>
-            <p className="mt-1 truncate text-xs text-slate-500 dark:text-slate-400">{user?.primaryEmailAddress?.emailAddress ?? "Researcher"}</p>
+            <p className="mt-1 truncate font-mono text-[11px] opacity-50">{user?.primaryEmailAddress?.emailAddress ?? "Researcher"}</p>
           </div>
           <button
             onClick={toggleTheme}
-            className="ml-2 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-slate-300"
+            className="ml-2 rounded-full border border-[hsl(var(--border))] p-1.5 opacity-60 hover:opacity-100 hover:bg-[hsl(var(--muted))]"
             aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
           >
             {theme === "light" ? MoonIcon : SunIcon}
@@ -99,10 +100,10 @@ export default function Sidebar() {
           <Link
             key={link.href}
             href={link.href}
-            className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+            className={`flex items-center gap-2 rounded-[10px] px-3 py-2 font-mono text-[11px] tracking-wide uppercase transition-colors ${
               isActive(pathname, link.href)
-                ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-300"
-                : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700/50"
+                ? "bg-[var(--vermillion)] text-white"
+                : "opacity-60 hover:bg-[hsl(var(--muted))] hover:opacity-100"
             }`}
           >
             {ICONS[link.icon]}
@@ -112,18 +113,18 @@ export default function Sidebar() {
 
         {projectId && (
           <>
-            <hr className="my-3 border-slate-200 dark:border-slate-700/50" />
-            <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+            <hr className="my-3 border-[hsl(var(--border))]" />
+            <p className="mb-2 px-3 font-mono text-[10px] tracking-[0.16em] uppercase opacity-40">
               Project
             </p>
             {PROJECT_LINKS.map((link) => (
               <Link
                 key={link.href}
                 href={`/projects/${projectId}/${link.href}`}
-                className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-2 rounded-[10px] px-3 py-2 font-mono text-[11px] tracking-wide uppercase transition-colors ${
                   pathname === `/projects/${projectId}/${link.href}` || pathname.startsWith(`/projects/${projectId}/${link.href}/`)
-                    ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-300"
-                    : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700/50"
+                    ? "bg-[#0E1111] text-white dark:bg-white dark:text-black"
+                    : "opacity-60 hover:bg-[hsl(var(--muted))] hover:opacity-100"
                 }`}
               >
                 {ICONS[link.icon]}
@@ -134,13 +135,13 @@ export default function Sidebar() {
         )}
       </nav>
 
-      <div className="border-t border-slate-200 px-4 py-3 dark:border-slate-700/50">
+      <div className="border-t border-[hsl(var(--border))] px-4 py-3">
         <div className="flex items-center justify-between">
-          <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
+          <span className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/60 px-2 py-1 font-mono text-[10px] tracking-widest uppercase opacity-60">
             {user?.primaryEmailAddress?.emailAddress === (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "") ? "admin" : "user"}
           </span>
-          <Link href="/projects" className="text-xs text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300">
-            Projects
+          <Link href="/" className="font-mono text-[11px] opacity-60 hover:opacity-100">
+            Home
           </Link>
         </div>
       </div>

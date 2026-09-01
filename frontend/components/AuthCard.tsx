@@ -63,14 +63,14 @@ export default function AuthCard() {
     setError("Check your email for a password reset link.");
   }
 
-  const inputClass = "w-full rounded-md border border-slate-300 bg-white px-3 py-2.5 text-sm text-[#18211f] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/30 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:placeholder:text-slate-500";
-  const btnClass = "w-full rounded-md bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500";
+  const inputClass = "w-full rounded-[10px] border border-[hsl(var(--border))] bg-white px-3 py-2.5 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[var(--vermillion)]/20 dark:bg-[#1A1E1E] dark:text-white";
+  const btnClass = "w-full rounded-full bg-[var(--vermillion)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#c93d22] disabled:opacity-50 transition";
 
   return (
-    <div className="w-full max-w-md rounded-md border border-slate-300 bg-white p-8 shadow-sm dark:border-slate-600 dark:bg-slate-800">
-      <div className="mb-6 flex border-b border-slate-200 dark:border-slate-600">
-        <button onClick={() => { setTab("signin"); setError(""); setResetSent(false); }} className={`flex-1 pb-3 text-sm font-semibold transition-colors ${tab === "signin" ? "border-b-2 border-emerald-700 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400" : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300"}`}>Sign In</button>
-        <button onClick={() => { setTab("signup"); setError(""); setResetSent(false); }} className={`flex-1 pb-3 text-sm font-semibold transition-colors ${tab === "signup" ? "border-b-2 border-emerald-700 text-emerald-700 dark:border-emerald-500 dark:text-emerald-400" : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300"}`}>Create Account</button>
+    <div className="w-full max-w-md rounded-[16px] border border-[hsl(var(--border))] bg-white p-8 shadow-sm dark:bg-[#141818]">
+      <div className="mb-6 flex border-b border-[hsl(var(--border))]">
+        <button onClick={() => { setTab("signin"); setError(""); setResetSent(false); }} className={`flex-1 pb-3 font-mono text-xs tracking-widest uppercase transition-colors ${tab === "signin" ? "border-b-2 border-[var(--vermillion)] text-[var(--vermillion)]" : "opacity-50 hover:opacity-100"}`}>Sign In</button>
+        <button onClick={() => { setTab("signup"); setError(""); setResetSent(false); }} className={`flex-1 pb-3 font-mono text-xs tracking-widest uppercase transition-colors ${tab === "signup" ? "border-b-2 border-[var(--vermillion)] text-[var(--vermillion)]" : "opacity-50 hover:opacity-100"}`}>Create Account</button>
       </div>
 
       {error && (
