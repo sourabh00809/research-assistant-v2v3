@@ -11,7 +11,7 @@ function Wordmark() {
   return (
     <Link href="/" className="flex items-baseline gap-[0.45rem] leading-none">
       <span className="font-display text-[22px] font-[900] tracking-[-0.03em]">Research</span>
-      <span className="font-mono text-[10px] font-medium tracking-[0.18em] uppercase opacity-60">Assistant</span>
+      <span className="font-display text-[22px] font-[900] tracking-[-0.03em]">Assistant</span>
       <span className="ml-1 hidden sm:inline-flex items-center justify-center rounded-full border border-[hsl(var(--border))] px-1.5 py-0.5 font-mono text-[9px] tracking-widest">02</span>
     </Link>
   );
@@ -53,7 +53,7 @@ function Dossier() {
       <div className="relative rounded-[16px] border border-[hsl(var(--border))] bg-white dark:bg-[#111414] overflow-hidden shadow-[0_20px_60px_-30px_rgba(0,0,0,0.35)]">
         {/* top bar */}
         <div className="flex items-center justify-between border-b border-[hsl(var(--border))] bg-[#FFFBF2] dark:bg-[#1A1E1E] px-4 py-3">
-          <span className="font-mono text-[10px] tracking-[0.16em] uppercase">Brief — 2026-09-01 — Q-014</span>
+          <span className="font-mono text-[10px] tracking-[0.16em] uppercase">Brief - 2026-09-01 - Q-014</span>
           <span className="rounded-full bg-[#0F6F5C] px-2.5 py-1 font-mono text-[10px] font-bold tracking-widest text-white">GROUNDED</span>
         </div>
         {/* question */}
@@ -64,9 +64,9 @@ function Dossier() {
         {/* evidence mini list */}
         <div className="mt-4 grid gap-2 px-3">
           {[
-            { t: "claim", c: "RAG reduces hallucination rate by 18–34% vs. parametric-only baselines.", s: "Lewis et al. 2020 — arXiv:2005....", n: "01" },
-            { t: "method", c: "FiD + dense retriever; evaluated on BioASQ, 3.2k QA pairs.", s: "Izacard et al. — Semantic Scholar", n: "02" },
-            { t: "limitation", c: "Gains shrink when retriever precision < 0.62 (noisy corpus).", s: "Guu et al. — OpenAlex", n: "03" },
+            { t: "claim", c: "RAG reduces hallucination rate by 18–34% vs. parametric-only baselines.", s: "Lewis et al. 2020 - arXiv:2005....", n: "01" },
+            { t: "method", c: "FiD + dense retriever; evaluated on BioASQ, 3.2k QA pairs.", s: "Izacard et al. - Semantic Scholar", n: "02" },
+            { t: "limitation", c: "Gains shrink when retriever precision < 0.62 (noisy corpus).", s: "Guu et al. - OpenAlex", n: "03" },
           ].map((r) => (
             <div key={r.n} className="flex gap-3 rounded-[12px] border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/40 px-3 py-3">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white dark:bg-[#1e2222] border border-[hsl(var(--border))] font-mono text-[10px] font-bold">{r.n}</span>
@@ -129,7 +129,7 @@ export default function Home() {
                 href={isSignedIn ? "/projects" : "/login"}
                 className="rounded-full bg-[var(--vermillion)] px-7 py-[14px] text-[14px] font-bold text-white hover:bg-[#c93d22] transition shadow-[0_10px_30px_-15px_rgba(232,75,42,0.6)]"
               >
-                {isSignedIn ? "Open workspace" : "Start a new investigation"} — free
+                {isSignedIn ? "Open workspace" : "Start a new investigation"} - free
               </Link>
               <a href="#how" className="rounded-full border border-[hsl(var(--border))] bg-white dark:bg-[#141818] px-6 py-[13px] font-mono text-[11px] tracking-[0.14em] uppercase hover:bg-[hsl(var(--muted))]">
                 See how it works
@@ -168,7 +168,7 @@ export default function Home() {
         <div className="mx-auto max-w-[1280px] px-6 py-12 lg:px-8 lg:py-16">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-50">01 — The problem</p>
+              <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-50">01 - The problem</p>
               <h2 className="mt-3 font-display text-[30px] font-bold leading-[1.05] tracking-[-0.03em] lg:text-[36px]">
                 Most AI summaries <span className="italic font-[400]">hide</span> where they learned it.
               </h2>
@@ -190,7 +190,7 @@ export default function Home() {
                 <p className="font-display text-[18px] leading-[1.4] italic">
                   “We wanted the inverse: <span className="not-italic font-bold">claim → citation → source quote → method</span>. If you can’t click to the paper, it didn’t happen.”
                 </p>
-                <p className="mt-2 font-mono text-[11px] tracking-widest uppercase opacity-50">— Design principle</p>
+                <p className="mt-2 font-mono text-[11px] tracking-widest uppercase opacity-50">- Design principle</p>
               </div>
             </div>
           </div>
@@ -201,7 +201,7 @@ export default function Home() {
       <section id="how" className="mx-auto max-w-[1280px] px-6 py-14 lg:px-8 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-50">02 — How it works</p>
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-50">02 - How it works</p>
             <h2 className="mt-2 font-display text-[34px] font-[700] tracking-[-0.03em] leading-[0.95]">Question to plan, <span className="italic font-[300]">with receipts.</span></h2>
           </div>
           <p className="max-w-[44ch] text-[13px] leading-[1.6] opacity-60">Four moves. Autonomous agents do the searching; you keep approval on every critical step.</p>
@@ -214,14 +214,14 @@ export default function Home() {
             <div className="pointer-events-none absolute left-[11px] top-2 hidden h-[calc(100%-16px)] w-px bg-[hsl(var(--border))] lg:block" />
             {[
               { n: "01", t: "Ask & configure", d: "Type a question. Pick sources (or use all six), choose provider, toggle Tavily web search. Memory is on by default.", mono: "Q → sources + provider" },
-              { n: "02", t: "Search & extract", d: "Agents query in parallel, rank, and extract claims, methods, datasets and limitations — each with semantic score and source quote.", mono: "6 sources → ranked claims" },
+              { n: "02", t: "Search & extract", d: "Agents query in parallel, rank, and extract claims, methods, datasets and limitations - each with semantic score and source quote.", mono: "6 sources → ranked claims" },
               { n: "03", t: "Brief & matrix", d: "A grounded brief with interpretation, key findings, and next directions. Plus a methodology comparison matrix across papers.", mono: "Evidence → brief" },
-              { n: "04", t: "Plan & run", d: "Generate an experiment pack: objective, datasets, baselines, metrics — and a runnable script. Export as Markdown/TeX.", mono: "Brief → experiment plan" },
+              { n: "04", t: "Plan & run", d: "Generate an experiment pack: objective, datasets, baselines, metrics - and a runnable script. Export as Markdown/TeX.", mono: "Brief → experiment plan" },
             ].map((s) => (
               <div key={s.n} className="relative flex gap-4 rounded-[14px] border border-[hsl(var(--border))] bg-white dark:bg-[#141818] p-5">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--vermillion)] font-mono text-[11px] font-bold text-white">{s.n}</span>
                 <div>
-                  <h3 className="font-display text-[18px] font-bold tracking-[-0.02em]">{s.t} <span className="font-mono text-[10px] font-normal tracking-widest uppercase opacity-40">— {s.mono}</span></h3>
+                  <h3 className="font-display text-[18px] font-bold tracking-[-0.02em]">{s.t} <span className="font-mono text-[10px] font-normal tracking-widest uppercase opacity-40">- {s.mono}</span></h3>
                   <p className="mt-1.5 text-[13px] leading-[1.6] opacity-70">{s.d}</p>
                 </div>
               </div>
@@ -234,7 +234,7 @@ export default function Home() {
               <div className="rounded-[12px] border border-[hsl(var(--border))] bg-white dark:bg-[#0E1111] overflow-hidden">
                 <div className="flex items-center gap-1.5 border-b border-[hsl(var(--border))] px-3 py-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" /><span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" /><span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
-                  <span className="ml-2 font-mono text-[10px] tracking-widest uppercase opacity-40">Workspace — Run investigation</span>
+                  <span className="ml-2 font-mono text-[10px] tracking-widest uppercase opacity-40">Workspace - Run investigation</span>
                 </div>
                 <div className="p-4">
                   <div className="rounded-[10px] border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/40 p-3 font-mono text-[11px] leading-[1.5]">
@@ -251,7 +251,7 @@ export default function Home() {
                     <div className="rounded-[10px] border border-[hsl(var(--border))] bg-white dark:bg-[#1A1E1E] px-2 py-3"><p className="font-mono text-[10px] tracking-widest uppercase opacity-60">Plans</p><p className="font-display text-[20px] font-bold">2</p></div>
                   </div>
                   <button className="mt-4 w-full rounded-full bg-[var(--vermillion)] py-2.5 text-sm font-bold text-white">Run investigation</button>
-                  <p className="mt-2 text-center font-mono text-[10px] opacity-40">Try it in your workspace — no credit card.</p>
+                  <p className="mt-2 text-center font-mono text-[10px] opacity-40">Try it in your workspace - no credit card.</p>
                 </div>
               </div>
               <p className="mt-3 px-1 font-mono text-[11px] leading-[1.5] opacity-60">Supervised. Agents pause when a decision <em className="font-bold not-italic">requires approval</em>. You approve; they continue.</p>
@@ -299,7 +299,7 @@ export default function Home() {
       <section id="graph" className="mx-auto max-w-[1280px] px-6 py-14 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
-            <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-50">03 — Research graph</p>
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-50">03 - Research graph</p>
             <h2 className="mt-2 font-display text-[28px] font-bold tracking-[-0.03em]">Your work, connected.</h2>
             <p className="mt-3 max-w-[52ch] text-[13px] leading-[1.6] opacity-60">Questions link to briefs, briefs to evidence, evidence to papers, papers to plans. No more lost threads.</p>
 
@@ -347,14 +347,14 @@ export default function Home() {
           </div>
 
           <div className="lg:col-span-6">
-            <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-50">04 — Experiment planner</p>
+            <p className="font-mono text-[11px] tracking-[0.2em] uppercase opacity-50">04 - Experiment planner</p>
             <h2 className="mt-2 font-display text-[28px] font-bold tracking-[-0.03em]">From reading to doing.</h2>
-            <p className="mt-3 max-w-[52ch] text-[13px] leading-[1.6] opacity-60">Each brief suggests a plan: objective, datasets, baselines, metrics — plus a generated script you can export.</p>
+            <p className="mt-3 max-w-[52ch] text-[13px] leading-[1.6] opacity-60">Each brief suggests a plan: objective, datasets, baselines, metrics - plus a generated script you can export.</p>
 
             <div className="mt-6 rounded-[16px] border border-[hsl(var(--border))] bg-[var(--paper-2)] dark:bg-[#141818] p-4">
               <div className="rounded-[12px] border border-[hsl(var(--border))] bg-white dark:bg-[#0E1111] p-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display text-[16px] font-bold">Contrastive Retriever — Low-data</h3>
+                  <h3 className="font-display text-[16px] font-bold">Contrastive Retriever - Low-data</h3>
                   <span className="rounded-full bg-[#0F6F5C] px-2 py-1 font-mono text-[10px] font-bold tracking-widest text-white">DRAFT</span>
                 </div>
                 <p className="mt-2 text-[13px] leading-[1.5] opacity-70">Train dense retriever with SimCSE-style loss on 5k biomedical pairs; evaluate on NFCorpus & BioASQ.</p>
@@ -375,7 +375,7 @@ export default function Home() {
                   <span className="rounded-full bg-[var(--vermillion)] px-3 py-1.5 font-mono text-[11px] font-bold text-white">Export Markdown</span>
                 </div>
               </div>
-              <p className="mt-3 font-mono text-[11px] opacity-50">Located in /experiments — reproducible, versioned, ready to run in the sandbox.</p>
+              <p className="mt-3 font-mono text-[11px] opacity-50">Located in /experiments - reproducible, versioned, ready to run in the sandbox.</p>
             </div>
           </div>
         </div>
@@ -390,7 +390,7 @@ export default function Home() {
               <h2 className="mt-3 font-display text-[42px] font-[800] leading-[0.9] tracking-[-0.04em] lg:text-[56px]">
                 A brief you <span className="italic font-[300]">can defend</span> <br /> in a lab meeting.
               </h2>
-              <p className="mt-4 max-w-[58ch] text-[15px] leading-[1.6] opacity-70">Free to start. Bring your question. Leave with evidence, a matrix, and a plan — all citable, all exportable to Markdown & TeX.</p>
+              <p className="mt-4 max-w-[58ch] text-[15px] leading-[1.6] opacity-70">Free to start. Bring your question. Leave with evidence, a matrix, and a plan - all citable, all exportable to Markdown & TeX.</p>
             </div>
             <div className="lg:col-span-4 lg:text-right">
               <Link href={isLoaded && isSignedIn ? "/projects" : "/login"} className="inline-flex rounded-full bg-[var(--vermillion)] px-8 py-4 text-[15px] font-bold text-white hover:bg-[#c93d22]">

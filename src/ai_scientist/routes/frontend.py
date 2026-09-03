@@ -3,22 +3,11 @@ from __future__ import annotations
 from pathlib import Path
 
 from fastapi import APIRouter
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 
-from ..config import settings
 from ._state import state
 
 router = APIRouter(tags=["frontend"])
-
-
-@router.get("/api/public-config")
-def public_config() -> JSONResponse:
-    return JSONResponse(
-        {
-            "supabaseUrl": settings.supabase_url or None,
-            "supabaseAnonKey": settings.supabase_anon_key or None,
-        }
-    )
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 

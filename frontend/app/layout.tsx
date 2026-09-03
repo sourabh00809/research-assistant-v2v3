@@ -27,7 +27,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Research Assistant — Every claim cites its source",
+  title: "Research Assistant - Every claim cites its source",
   description:
     "Citation-grounded research intelligence. Ask a question, get a brief where every claim traces to its paper. Search across arXiv, PubMed, OpenAlex and more.",
 };
