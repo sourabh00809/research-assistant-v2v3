@@ -1,14 +1,31 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { KeyRound, LogOut, Mail, ShieldAlert, User } from "lucide-react";
 import { postApi } from "../../lib/api";
-import { useUser, useAuth } from "../../components/AuthProvider";
+import { useUser } from "../../components/AuthProvider";
+import { useAuthGuard } from "../../components/useAuthGuard";
 import { createClient } from "../../lib/supabase/client";
-import { Panel, LoadingSpinner } from "../../components/ui";
+import {
+  Panel,
+  LoadingSpinner,
+  PageHeader,
+  NoticeBanner,
+  ErrorBanner,
+} from "../../components/ui";
 import SidebarLayout from "../../components/SidebarLayout";
 
 const ADMIN_EMAIL = process.env.NEXT_PUBLIC_ADMIN_EMAIL || "";
+
+const SECTIONS = [
+  { id: "profile", label: "Profile", icon: User },
+  { id: "password", label: "Password", icon: KeyRound },
+  { id: "notifications", label: "Notifications", icon: Mail },
+  { id: "api", label: "API keys", icon: KeyRound },
+  { id: "danger", label: "Danger zone", icon: ShieldAlert },
+];
 
 function getRole(email: string | undefined): string {
   return email === ADMIN_EMAIL ? "admin" : "user";
@@ -17,7 +34,7 @@ function getRole(email: string | undefined): string {
 export default function SettingsPage() {
   const router = useRouter();
   const { user } = useUser();
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useAuthGuard();
   const [teamName, setTeamName] = useState("Research Lab");
   const [saving, setSaving] = useState("");
   const [message, setMessage] = useState("");
@@ -42,7 +59,9 @@ export default function SettingsPage() {
     try {
       await postApi("/api/v1/settings/team", { name: teamName.trim() });
       showMessage("Team name updated.");
-    } catch { showMessage("Failed to update team name.", "error"); }
+    } catch {
+      showMessage("Failed to update team name.", "error");
+    }
     setSaving("");
   }
 
@@ -52,7 +71,9 @@ export default function SettingsPage() {
     try {
       await postApi("/api/v1/settings/notifications", { email_notifications: pref });
       showMessage(`Notification preference saved: ${pref}`);
-    } catch { showMessage("Failed to save notification preference.", "error"); }
+    } catch {
+      showMessage("Failed to save notification preference.", "error");
+    }
     setSaving("");
   }
 
@@ -74,8 +95,8 @@ export default function SettingsPage() {
       showMessage("Password changed successfully.");
       setCurrentPassword("");
       setNewPassword("");
-    } catch (err: any) {
-      showMessage(err?.message || "Failed to change password.", "error");
+    } catch (err) {
+      showMessage(err instanceof Error ? err.message : "Failed to change password.", "error");
     }
     setChangingPassword(false);
   }
@@ -93,104 +114,226 @@ export default function SettingsPage() {
       if (error) throw error;
       await supabase.auth.signOut();
       router.replace("/");
-    } catch (err: any) {
-      showMessage(err?.message || "Failed to delete account.", "error");
+    } catch (err) {
+      showMessage(err instanceof Error ? err.message : "Failed to delete account.", "error");
       setDeleting(false);
     }
   }
 
   if (!isLoaded) return <SidebarLayout><LoadingSpinner text="Loading..." /></SidebarLayout>;
-  if (!isSignedIn) { router.replace("/login"); return null; }
+  if (!isSignedIn) return null;
 
+  const email = user?.primaryEmailAddress?.emailAddress ?? user?.email ?? "—";
   const role = getRole(user?.primaryEmailAddress?.emailAddress ?? undefined);
 
   return (
     <SidebarLayout>
-      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 lg:px-8">
-        <header className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Settings</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage your account and preferences</p>
-        </header>
+      <div className="mx-auto max-w-[1120px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <PageHeader
+          eyebrow="Account"
+          title="Settings"
+          description="Manage your profile, security, notification preferences and account lifecycle."
+          actions={
+            <Link href="/sign-out" className="btn btn-secondary">
+              <LogOut className="h-3.5 w-3.5" />
+              Sign out
+            </Link>
+          }
+        />
 
         {message && (
-          <div className={`mb-4 rounded-md border p-3 text-sm font-semibold ${
-            messageType === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300"
-              : "border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300"
-          }`}>
-            {message}
+          <div className="mt-6">
+            {messageType === "success" ? (
+              <NoticeBanner message={message} />
+            ) : (
+              <ErrorBanner message={message} />
+            )}
           </div>
         )}
 
-        <div className="grid gap-6">
-          <Panel title="Profile">
-            <div className="grid gap-3 text-sm">
-              <div>
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Email</span>
-                <p className="text-slate-700 dark:text-slate-200">{user?.primaryEmailAddress?.emailAddress ?? "—"}</p>
-              </div>
-              <div>
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Role</span>
-                <p className="text-slate-700 dark:text-slate-200">{role}</p>
-              </div>
-              <div>
-                <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">Team</span>
-                <div className="mt-1 flex gap-2">
-                  <input value={teamName} onChange={(e) => setTeamName(e.target.value)}
-                    className="flex-1 rounded-md border border-slate-300 p-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" />
-                  <button disabled={saving === "team"} onClick={saveTeamName}
-                    className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500">
-                    {saving === "team" ? "Saving..." : "Save"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </Panel>
-
-          <Panel title="Change Password">
-            <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">Update your account password.</p>
-            <div className="grid gap-3">
-              <input type="password" placeholder="Current password" value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                className="rounded-md border border-slate-300 p-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" />
-              <input type="password" placeholder="New password (min 8 chars)" value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="rounded-md border border-slate-300 p-2 text-sm dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100" />
-              <button disabled={changingPassword} onClick={handlePasswordChange}
-                className="rounded-md bg-emerald-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500">
-                {changingPassword ? "Changing..." : "Change Password"}
-              </button>
-            </div>
-          </Panel>
-
-          <Panel title="Email Notifications">
-            <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">Choose which notifications you&apos;d like to receive via email.</p>
-            <div className="flex flex-wrap gap-2">
-              {["all", "approvals", "none"].map((pref) => (
-                <button key={pref} disabled={saving === pref} onClick={() => saveNotifications(pref)}
-                  className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700/50">
-                  {saving === pref ? "Saving..." : pref.charAt(0).toUpperCase() + pref.slice(1)}
-                </button>
+        <div className="mt-8 grid gap-6 lg:grid-cols-[220px_1fr]">
+          <nav className="hidden self-start lg:sticky lg:top-6 lg:block" aria-label="Settings sections">
+            <p className="kicker mb-2">Sections</p>
+            <div className="grid gap-0.5">
+              {SECTIONS.map((section) => (
+                <a
+                  key={section.id}
+                  href={`#${section.id}`}
+                  className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] text-ink2 transition hover:bg-surface hover:text-ink"
+                >
+                  <section.icon className="h-3.5 w-3.5 text-ink3" />
+                  {section.label}
+                </a>
               ))}
             </div>
-          </Panel>
-
-          <Panel title="API Keys">
-            <p className="text-sm text-slate-500 dark:text-slate-400">Manage API keys for programmatic access. Coming soon.</p>
-          </Panel>
-
-          <Panel title="Delete Account">
-            <p className="mb-3 text-sm text-red-600 dark:text-red-400">This action is permanent and cannot be undone.</p>
-            <div className="grid gap-3">
-              <input type="text" placeholder='Type "DELETE" to confirm' value={deleteConfirm}
-                onChange={(e) => setDeleteConfirm(e.target.value)}
-                className="rounded-md border border-red-300 p-2 text-sm dark:border-red-800 dark:bg-slate-800 dark:text-slate-100" />
-              <button disabled={deleting || deleteConfirm !== "DELETE"} onClick={handleDeleteAccount}
-                className="rounded-md bg-red-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50 dark:bg-red-600">
-                {deleting ? "Deleting..." : "Delete Account"}
-              </button>
+            <div className="mt-5 border-t border-hairline-soft pt-4">
+              <p className="kicker">Account</p>
+              <p className="mt-2 truncate text-[11px] text-ink2" title={email}>
+                {email}
+              </p>
+              <p className="mt-0.5 font-mono text-[8px] uppercase tracking-[0.14em] text-ink3">
+                {role}
+              </p>
             </div>
-          </Panel>
+          </nav>
+
+          <div className="grid gap-6">
+            <section id="profile" className="scroll-mt-24">
+              <Panel title="Profile" meta="identity">
+                <dl className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <dt className="kicker">Email</dt>
+                    <dd className="mt-1.5 break-words text-[12px] text-ink2">{email}</dd>
+                  </div>
+                  <div>
+                    <dt className="kicker">Role</dt>
+                    <dd className="mt-1.5">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas2 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-ink2">
+                        <span className="h-1 w-1 rounded-full bg-accent" />
+                        {role}
+                      </span>
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-5 border-t border-hairline-soft pt-4">
+                  <label className="grid gap-1.5">
+                    <span className="kicker">Team name</span>
+                    <div className="flex flex-wrap gap-2">
+                      <input
+                        value={teamName}
+                        onChange={(e) => setTeamName(e.target.value)}
+                        className="input flex-1"
+                        aria-label="Team name"
+                      />
+                      <button
+                        type="button"
+                        disabled={saving === "team"}
+                        onClick={saveTeamName}
+                        className="btn btn-secondary"
+                      >
+                        {saving === "team" ? "Saving..." : "Save"}
+                      </button>
+                    </div>
+                  </label>
+                </div>
+              </Panel>
+            </section>
+
+            <section id="password" className="scroll-mt-24">
+              <Panel title="Password" meta="security">
+                <p className="text-[12px] leading-relaxed text-ink2">
+                  Update your account password. Use at least eight characters.
+                </p>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <label className="grid gap-1.5">
+                    <span className="kicker">Current password</span>
+                    <input
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="input"
+                      autoComplete="current-password"
+                    />
+                  </label>
+                  <label className="grid gap-1.5">
+                    <span className="kicker">New password</span>
+                    <input
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="input"
+                      placeholder="Minimum 8 characters"
+                      autoComplete="new-password"
+                    />
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  disabled={changingPassword}
+                  onClick={handlePasswordChange}
+                  className="btn btn-primary mt-4"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  {changingPassword ? "Changing..." : "Change password"}
+                </button>
+              </Panel>
+            </section>
+
+            <section id="notifications" className="scroll-mt-24">
+              <Panel title="Email notifications" meta="preferences">
+                <p className="text-[12px] leading-relaxed text-ink2">
+                  Choose which updates arrive by email. In-app notifications are always recorded.
+                </p>
+                <div className="mt-4 grid gap-2 sm:grid-cols-3">
+                  {[
+                    { key: "all", label: "All updates", detail: "Every research event" },
+                    { key: "approvals", label: "Approvals only", detail: "Decisions needing review" },
+                    { key: "none", label: "None", detail: "No email" },
+                  ].map((pref) => (
+                    <button
+                      key={pref.key}
+                      type="button"
+                      disabled={saving === pref.key}
+                      onClick={() => saveNotifications(pref.key)}
+                      className="rounded-lg border border-hairline bg-canvas2 px-3 py-3 text-left transition hover:border-ink3 disabled:opacity-50"
+                    >
+                      <span className="block text-[12px] font-medium text-ink2">
+                        {saving === pref.key ? "Saving..." : pref.label}
+                      </span>
+                      <span className="mt-0.5 block font-mono text-[8px] uppercase tracking-[0.1em] text-ink3">
+                        {pref.detail}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </Panel>
+            </section>
+
+            <section id="api" className="scroll-mt-24">
+              <Panel title="API keys" meta="developer access">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="max-w-[54ch] text-[12px] leading-relaxed text-ink2">
+                    Programmatic access to your projects and research pipeline. Key management is not
+                    enabled yet, so no keys are shown or generated here.
+                  </p>
+                  <span className="rounded-full border border-hairline bg-canvas2 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-ink3">
+                    Coming soon
+                  </span>
+                </div>
+              </Panel>
+            </section>
+
+            <section id="danger" className="scroll-mt-24">
+              <Panel title="Danger zone" meta="irreversible">
+                <p className="text-[12px] leading-relaxed text-danger">
+                  Deleting your account is permanent and cannot be undone. Projects, briefs,
+                  evidence and plans will be removed.
+                </p>
+                <div className="mt-4 grid gap-3 sm:max-w-[420px]">
+                  <label className="grid gap-1.5">
+                    <span className="kicker">Type DELETE to confirm</span>
+                    <input
+                      type="text"
+                      value={deleteConfirm}
+                      onChange={(e) => setDeleteConfirm(e.target.value)}
+                      className="input"
+                      placeholder="DELETE"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={deleting || deleteConfirm !== "DELETE"}
+                    onClick={handleDeleteAccount}
+                    className="btn w-full border border-danger bg-transparent text-danger hover:bg-danger hover:text-canvas sm:w-auto"
+                  >
+                    <ShieldAlert className="h-3.5 w-3.5" />
+                    {deleting ? "Deleting..." : "Delete account"}
+                  </button>
+                </div>
+              </Panel>
+            </section>
+          </div>
         </div>
       </div>
     </SidebarLayout>

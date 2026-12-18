@@ -2,149 +2,320 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useUser } from "./AuthProvider";
+import { useEffect, useState } from "react";
+import useSWR from "swr";
+import {
+  Bot,
+  ChevronRight,
+  CreditCard,
+  FlaskConical,
+  FolderKanban,
+  LayoutDashboard,
+  Library,
+  LogOut,
+  Moon,
+  Network,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Settings,
+  Sun,
+  X,
+} from "lucide-react";
 import { useTheme } from "next-themes";
+import { useUser } from "./AuthProvider";
+import { api, type Project } from "../lib/api";
+import { SynoraMark, Wordmark } from "./Brand";
 
-function Svg({ children, className = "h-4 w-4" }: { children: React.ReactNode; className?: string }) {
-  return <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{children}</svg>;
-}
-
-const ICONS: Record<string, React.ReactNode> = {
-  projects: <Svg><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" /></Svg>,
-  agents: <Svg><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" /><circle cx="12" cy="7" r="4" /></Svg>,
-  billing: <Svg><text x="12" y="16" textAnchor="middle" fontSize="14" fontWeight="bold" stroke="none" fill="currentColor">₹</text><circle cx="12" cy="12" r="10" /></Svg>,
-  settings: <Svg><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.09-.33A1.65 1.65 0 0013.5 19.86V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1.41-1.41 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.77-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" /></Svg>,
-  workspace: <Svg><rect x="3" y="3" width="18" height="18" rx="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" /></Svg>,
-  evidence: <Svg><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2" /><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M9 14l2 2 4-4" /></Svg>,
-  experiments: <Svg><path d="M4 22h16" /><path d="M6 18V2h2v16" /><path d="M14 18V2h2v16" /><path d="M10 10h4" /><path d="M12 18v4" /></Svg>,
-  graph: <Svg><path d="M18 20V10" /><path d="M12 20V4" /><path d="M6 20v-6" /></Svg>,
-  memory: <Svg><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></Svg>,
-  "source-library": <Svg><path d="M4 19.5A2.5 2.5 0 016.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" /><line x1="8" y1="7" x2="16" y2="7" /><line x1="8" y1="11" x2="14" y2="11" /></Svg>,
+type NavItem = {
+  href: string;
+  label: string;
+  icon: React.ReactNode;
+  exact?: boolean;
 };
 
-const SunIcon = (
-  <Svg className="h-4 w-4">
-    <circle cx="12" cy="12" r="5" />
-    <line x1="12" y1="1" x2="12" y2="3" />
-    <line x1="12" y1="21" x2="12" y2="23" />
-    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-    <line x1="1" y1="12" x2="3" y2="12" />
-    <line x1="21" y1="12" x2="23" y2="12" />
-    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-  </Svg>
-);
-
-const MoonIcon = (
-  <Svg className="h-4 w-4">
-    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-  </Svg>
-);
-
-const GLOBAL_LINKS = [
-  { href: "/projects", label: "Projects", icon: "projects" },
-  { href: "/agents", label: "Agents", icon: "agents" },
-  { href: "/billing", label: "Billing", icon: "billing" },
-  { href: "/settings", label: "Settings", icon: "settings" },
-] as const;
-
-const PROJECT_LINKS = [
-  { href: "workspace", label: "Workspace", icon: "workspace" },
-  { href: "evidence", label: "Evidence", icon: "evidence" },
-  { href: "experiments", label: "Experiments", icon: "experiments" },
-  { href: "graph", label: "Research Graph", icon: "graph" },
-  { href: "memory", label: "Memory", icon: "memory" },
-  { href: "papers", label: "Source Library", icon: "source-library" },
-] as const;
-
-function isActive(pathname: string, href: string): boolean {
-  if (href === "/projects") return pathname === "/projects";
-  return pathname.startsWith(href);
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 }
 
-export default function Sidebar() {
+export default function Sidebar({
+  collapsed,
+  onToggleCollapsed,
+  mobileOpen,
+  onCloseMobile,
+}: {
+  collapsed: boolean;
+  onToggleCollapsed: () => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+}) {
   const pathname = usePathname();
   const { user, isSignedIn } = useUser();
   const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
-  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
+  const { data: projects } = useSWR<Project[]>(isSignedIn ? "/api/v1/projects" : null, api);
+
+  useEffect(() => setMounted(true), []);
+
   const projectMatch = pathname.match(/^\/projects\/([^/]+)/);
   const projectId = projectMatch?.[1];
+  const project = projects?.find((item) => item.id === projectId);
+  const recent = projects?.slice(0, 4) ?? [];
 
   if (!isSignedIn) return null;
 
-  return (
-    <aside className="flex w-[248px] shrink-0 flex-col border-r border-[hsl(var(--border))] bg-white dark:bg-[#0E1111]">
-      <div className="border-b border-[hsl(var(--border))] px-4 py-4">
-        <div className="flex items-center justify-between">
-          <div className="min-w-0 flex-1">
-            <Link href="/" className="flex items-baseline gap-1.5">
-              <span className="font-display text-[15px] font-black tracking-[-0.02em]">Research</span>
-              <span className="font-mono text-[9px] tracking-[0.16em] uppercase opacity-50">Assistant 02</span>
-            </Link>
-            <p className="mt-1 truncate font-mono text-[11px] opacity-50">{user?.primaryEmailAddress?.emailAddress ?? "Researcher"}</p>
-          </div>
-          <button
-            onClick={toggleTheme}
-            className="ml-2 rounded-full border border-[hsl(var(--border))] p-1.5 opacity-60 hover:opacity-100 hover:bg-[hsl(var(--muted))]"
-            aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
-          >
-            {theme === "light" ? MoonIcon : SunIcon}
-          </button>
-        </div>
+  const primary: NavItem[] = [
+    { href: "/dashboard", label: "Overview", icon: <LayoutDashboard className="h-[17px] w-[17px]" />, exact: true },
+    { href: "/projects", label: "Projects", icon: <FolderKanban className="h-[17px] w-[17px]" />, exact: true },
+    {
+      href: projectId ? `/projects/${projectId}/papers` : "/projects",
+      label: "Research Library",
+      icon: <Library className="h-[17px] w-[17px]" />,
+    },
+    {
+      href: projectId ? `/projects/${projectId}/graph` : "/projects",
+      label: "Research Graph",
+      icon: <Network className="h-[17px] w-[17px]" />,
+    },
+    {
+      href: projectId ? `/projects/${projectId}/experiments` : "/projects",
+      label: "Experiment Plans",
+      icon: <FlaskConical className="h-[17px] w-[17px]" />,
+    },
+  ];
+
+  const secondary: NavItem[] = [
+    { href: "/agents", label: "Automations", icon: <Bot className="h-[17px] w-[17px]" /> },
+    { href: "/billing", label: "Billing", icon: <CreditCard className="h-[17px] w-[17px]" /> },
+    { href: "/settings", label: "Settings", icon: <Settings className="h-[17px] w-[17px]" /> },
+  ];
+
+  const isActive = (item: NavItem) => {
+    if (item.exact) return pathname === item.href;
+    if (item.href === "/projects") return pathname === "/projects";
+    return pathname.startsWith(item.href);
+  };
+
+  const themeToggle = () => setTheme(theme === "dark" ? "light" : "dark");
+
+  const renderContent = (collapsed: boolean) => (
+    <>
+      <div
+        className={`flex h-[72px] shrink-0 items-center border-b border-hairline px-4 ${
+          collapsed ? "justify-center" : "justify-between"
+        }`}
+      >
+        {collapsed ? (
+          <Link href="/" aria-label="Synora home">
+            <SynoraMark className="h-8 w-8" />
+          </Link>
+        ) : (
+          <Wordmark compact />
+        )}
+        <button
+          type="button"
+          onClick={onToggleCollapsed}
+          className="hidden rounded-md p-1.5 text-ink3 transition hover:bg-surface2 hover:text-ink lg:inline-flex"
+          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+        >
+          {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+        </button>
+        <button
+          type="button"
+          onClick={onCloseMobile}
+          className="rounded-md p-1.5 text-ink3 transition hover:bg-surface2 hover:text-ink lg:hidden"
+          aria-label="Close navigation"
+        >
+          <X className="h-4 w-4" />
+        </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-        {GLOBAL_LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={`flex items-center gap-2 rounded-[10px] px-3 py-2 font-mono text-[11px] tracking-wide uppercase transition-colors ${
-              isActive(pathname, link.href)
-                ? "bg-[var(--vermillion)] text-white"
-                : "opacity-60 hover:bg-[hsl(var(--muted))] hover:opacity-100"
-            }`}
-          >
-            {ICONS[link.icon]}
-            {link.label}
-          </Link>
-        ))}
+      <div className={`shrink-0 ${collapsed ? "px-3 pt-4" : "px-4 pt-4"}`}>
+        <Link
+          href={projectId ? `/projects/${projectId}/workspace#composer` : "/projects"}
+          className={`btn btn-primary w-full ${collapsed ? "!h-10 !px-0" : "!justify-start"}`}
+          title="New investigation"
+        >
+          <Plus className="h-4 w-4 shrink-0" />
+          {!collapsed && <span>New investigation</span>}
+        </Link>
+      </div>
 
-        {projectId && (
-          <>
-            <hr className="my-3 border-[hsl(var(--border))]" />
-            <p className="mb-2 px-3 font-mono text-[10px] tracking-[0.16em] uppercase opacity-40">
-              Project
-            </p>
-            {PROJECT_LINKS.map((link) => (
+      <nav className="flex-1 overflow-y-auto px-3 py-5">
+        <p className={`mb-2 px-2 font-mono text-[9px] uppercase tracking-[0.2em] text-ink3 ${collapsed ? "text-center" : ""}`}>
+          {collapsed ? "···" : "Workspace"}
+        </p>
+        <div className="space-y-0.5">
+          {primary.map((item) => {
+            const active = isActive(item);
+            return (
               <Link
-                key={link.href}
-                href={`/projects/${projectId}/${link.href}`}
-                className={`flex items-center gap-2 rounded-[10px] px-3 py-2 font-mono text-[11px] tracking-wide uppercase transition-colors ${
-                  pathname === `/projects/${projectId}/${link.href}` || pathname.startsWith(`/projects/${projectId}/${link.href}/`)
-                    ? "bg-[#0E1111] text-white dark:bg-white dark:text-black"
-                    : "opacity-60 hover:bg-[hsl(var(--muted))] hover:opacity-100"
+                key={item.label}
+                href={item.href}
+                title={collapsed ? item.label : undefined}
+                onClick={onCloseMobile}
+                className={`group relative flex items-center gap-2.5 rounded-lg py-2 text-[12px] font-medium transition ${
+                  collapsed ? "justify-center px-0" : "px-2.5"
+                } ${
+                  active
+                    ? "bg-surface2 text-ink"
+                    : "text-ink2 hover:bg-surface hover:text-ink"
                 }`}
               >
-                {ICONS[link.icon]}
-                {link.label}
+                {active && !collapsed && (
+                  <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-accent" />
+                )}
+                <span className={active ? "text-accent" : "text-ink3 group-hover:text-ink2"}>{item.icon}</span>
+                {!collapsed && <span className="truncate">{item.label}</span>}
+                {!collapsed && active && <ChevronRight className="ml-auto h-3.5 w-3.5 text-ink3" />}
               </Link>
-            ))}
-          </>
+            );
+          })}
+        </div>
+
+        {!collapsed && (
+          <div className="mt-7">
+            <div className="mb-2 flex items-center justify-between px-2">
+              <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink3">Recent projects</p>
+              <Link href="/projects" className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink3 hover:text-accent">
+                All
+              </Link>
+            </div>
+            <div className="space-y-0.5">
+              {recent.length ? (
+                recent.map((item) => {
+                  const active = item.id === projectId;
+                  return (
+                    <Link
+                      key={item.id}
+                      href={`/projects/${item.id}/workspace`}
+                      onClick={onCloseMobile}
+                      className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[12px] transition ${
+                        active ? "bg-surface2 text-ink" : "text-ink2 hover:bg-surface hover:text-ink"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[5px] border font-mono text-[8px] ${
+                          active ? "border-accent bg-surface2 text-accent" : "border-hairline bg-canvas2 text-ink3"
+                        }`}
+                      >
+                        {initials(item.name) || "S"}
+                      </span>
+                      <span className="truncate">{item.name}</span>
+                      {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" />}
+                    </Link>
+                  );
+                })
+              ) : (
+                <p className="px-2 py-1 text-[11px] leading-relaxed text-ink3">No investigations yet.</p>
+              )}
+            </div>
+          </div>
         )}
+
+        <div className={`mt-7 border-t border-hairline-soft pt-4 ${collapsed ? "space-y-1" : ""}`}>
+          {!collapsed && (
+            <p className="mb-2 px-2 font-mono text-[9px] uppercase tracking-[0.2em] text-ink3">Account</p>
+          )}
+          <div className="space-y-0.5">
+            {secondary.map((item) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  title={collapsed ? item.label : undefined}
+                  onClick={onCloseMobile}
+                  className={`group relative flex items-center gap-2.5 rounded-lg py-2 text-[12px] font-medium transition ${
+                    collapsed ? "justify-center px-0" : "px-2.5"
+                  } ${active ? "bg-surface2 text-ink" : "text-ink2 hover:bg-surface hover:text-ink"}`}
+                >
+                  <span className={active ? "text-accent" : "text-ink3 group-hover:text-ink2"}>{item.icon}</span>
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
       </nav>
 
-      <div className="border-t border-[hsl(var(--border))] px-4 py-3">
-        <div className="flex items-center justify-between">
-          <span className="rounded-full border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/60 px-2 py-1 font-mono text-[10px] tracking-widest uppercase opacity-60">
-            {user?.primaryEmailAddress?.emailAddress === (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "") ? "admin" : "user"}
-          </span>
-          <Link href="/" className="font-mono text-[11px] opacity-60 hover:opacity-100">
-            Home
-          </Link>
+      <div className={`shrink-0 border-t border-hairline px-3 py-3 ${collapsed ? "flex flex-col items-center gap-2" : ""}`}>
+        {!collapsed && (
+          <div className="mb-2 flex items-center gap-2.5 px-1">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-surface2 font-mono text-[9px] text-ink2">
+              {initials(user?.primaryEmailAddress?.emailAddress ?? user?.email ?? "S") || "S"}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[11px] text-ink2">
+                {user?.primaryEmailAddress?.emailAddress ?? user?.email ?? "Researcher"}
+              </p>
+              <p className="font-mono text-[8px] uppercase tracking-[0.16em] text-ink3">
+                {user?.primaryEmailAddress?.emailAddress === (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "")
+                  ? "Administrator"
+                  : "Researcher"}
+              </p>
+            </div>
+          </div>
+        )}
+        <div className={`flex items-center ${collapsed ? "flex-col gap-1" : "justify-between"}`}>
+          <button
+            type="button"
+            onClick={themeToggle}
+            className="rounded-md p-1.5 text-ink3 transition hover:bg-surface2 hover:text-ink"
+            aria-label={mounted && theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={mounted && theme === "dark" ? "Light mode" : "Dark mode"}
+          >
+            {mounted && theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </button>
+          <div className={`flex items-center ${collapsed ? "flex-col gap-1" : "gap-1"}`}>
+            <Link
+              href="/sign-out"
+              className="rounded-md p-1.5 text-ink3 transition hover:bg-surface2 hover:text-ink"
+              aria-label="Sign out"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
+        {!collapsed && project && (
+          <p className="mt-2 truncate px-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ink3">
+            {project.name}
+          </p>
+        )}
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-hairline bg-canvas2 transition-[width] duration-300 ease-out-expo lg:flex ${
+          collapsed ? "w-[76px]" : "w-[272px]"
+        }`}
+      >
+        {renderContent(collapsed)}
+      </aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            type="button"
+            className="absolute inset-0 bg-black/65 backdrop-blur-sm"
+            onClick={onCloseMobile}
+            aria-label="Close navigation overlay"
+          />
+          <aside className="absolute inset-y-0 left-0 flex w-[300px] max-w-[85vw] flex-col border-r border-hairline bg-canvas2 shadow-2xl">
+            {renderContent(false)}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

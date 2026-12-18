@@ -1,5 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
+import Link from "next/link";
+import { RotateCcw } from "lucide-react";
+import { Wordmark } from "../../../components/Brand";
+
 export default function ProjectError({
   error,
   reset,
@@ -7,21 +12,32 @@ export default function ProjectError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  useEffect(() => {
+    console.error(error);
+  }, [error]);
+
   return (
-    <div className="p-8">
-      <div className="rounded-md border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-950">
-        <h2 className="mb-2 text-lg font-semibold text-red-700 dark:text-red-400">
-          Failed to load project
-        </h2>
-        <p className="mb-4 text-sm text-red-600 dark:text-red-300">
-          {error.message || "An unexpected error occurred."}
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-6 py-16">
+      <div className="panel w-full max-w-lg p-7 text-center">
+        <div className="flex justify-center">
+          <Wordmark />
+        </div>
+        <p className="kicker mt-8">Project error</p>
+        <h1 className="mt-3 font-display text-[32px] leading-tight tracking-[-0.03em] text-ink">
+          Failed to load this project
+        </h1>
+        <p className="mx-auto mt-3 max-w-[46ch] text-[12px] leading-relaxed text-ink2">
+          {error.message || "An unexpected error occurred while loading the project."}
         </p>
-        <button
-          onClick={reset}
-          className="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
-        >
-          Try again
-        </button>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <button type="button" onClick={reset} className="btn btn-primary">
+            <RotateCcw className="h-3.5 w-3.5" />
+            Try again
+          </button>
+          <Link href="/projects" className="btn btn-secondary">
+            All projects
+          </Link>
+        </div>
       </div>
     </div>
   );

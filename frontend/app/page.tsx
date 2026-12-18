@@ -7,6 +7,7 @@ import { useAuth } from "../components/AuthProvider";
 import { Wordmark } from "../components/Brand";
 import Reveal from "../components/Reveal";
 import TextAnimator from "../components/TextAnimator";
+import ResearchNetwork from "../components/landing/ResearchNetwork";
 
 const NAV = [
   { label: "Platform", href: "#platform" },

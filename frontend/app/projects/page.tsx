@@ -1,18 +1,31 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
+import { ArrowUpRight, Plus } from "lucide-react";
 import type { Project } from "../../lib/api";
-import { useAuth } from "../../components/AuthProvider";
+import { useAuthGuard } from "../../components/useAuthGuard";
 import { api, postApi } from "../../lib/api";
-import { Panel, EmptyState, LoadingSpinner, MetricCard } from "../../components/ui";
+import {
+  Panel,
+  EmptyState,
+  LoadingSpinner,
+  PageHeader,
+  StatStrip,
+  StatusBadge,
+  ErrorBanner,
+} from "../../components/ui";
 import SidebarLayout from "../../components/SidebarLayout";
 
 export default function ProjectsPage() {
   const router = useRouter();
-  const { isLoaded, isSignedIn } = useAuth();
-  const { data: projects, error, mutate, isLoading } = useSWR<Project[]>("/api/v1/projects", api);
+  const { isLoaded, isSignedIn } = useAuthGuard();
+  const { data: projects, error, mutate, isLoading } = useSWR<Project[]>(
+    isSignedIn ? "/api/v1/projects" : null,
+    api
+  );
   const [busy, setBusy] = useState(false);
   const [createError, setCreateError] = useState("");
 
@@ -20,10 +33,15 @@ export default function ProjectsPage() {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const name = String(form.get("name") ?? "").trim();
+    const description = String(form.get("description") ?? "").trim();
     if (!name) return;
     setBusy(true);
+    setCreateError("");
     try {
-      const project = await postApi<Project>("/api/v1/projects", { name, description: "Research workspace" });
+      const project = await postApi<Project>("/api/v1/projects", {
+        name,
+        description: description || "Research workspace",
+      });
       await mutate();
       router.push(`/projects/${project.id}/workspace`);
     } catch (err) {
@@ -33,78 +51,157 @@ export default function ProjectsPage() {
   }
 
   if (!isLoaded) return <LoadingSpinner text="Loading..." />;
-  if (!isSignedIn) { router.replace("/login"); return null; }
+  if (!isSignedIn) return null;
 
-  const totalBriefs = projects?.reduce((s, p) => s + (p.briefs?.length ?? 0), 0) ?? 0;
-  const totalPlans = projects?.reduce((s, p) => s + (p.experiment_plans?.length ?? 0), 0) ?? 0;
-  const totalAgents = projects?.reduce((s, p) => s + ((p as any).autonomous_agents?.length ?? 0), 0) ?? 0;
+  const totalBriefs = projects?.reduce((sum, p) => sum + (p.briefs?.length ?? 0), 0) ?? 0;
+  const totalEvidence =
+    projects?.reduce(
+      (sum, p) => sum + (p.briefs?.flatMap((b) => b.evidence_items ?? []).length ?? 0),
+      0
+    ) ?? 0;
+  const totalPlans = projects?.reduce((sum, p) => sum + (p.experiment_plans?.length ?? 0), 0) ?? 0;
 
   return (
     <SidebarLayout>
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <header className="mb-6 flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">Research Projects</h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage your research investigations and experiments.</p>
-          </div>
-        </header>
+      <div className="mx-auto max-w-[1320px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <PageHeader
+          eyebrow="Projects"
+          title="Investigations"
+          description="Each project is a research environment: a question, its evidence, its methodology matrix, its graph and its experiment plans."
+          actions={
+            <a href="#new-project" className="btn btn-primary">
+              <Plus className="h-3.5 w-3.5" />
+              New project
+            </a>
+          }
+        />
 
-        <div className="mb-6 grid gap-4 sm:grid-cols-4">
-          <MetricCard title="Projects" value={projects?.length ?? 0} detail="active workspaces" />
-          <MetricCard title="Research Briefs" value={totalBriefs} detail="generated syntheses" />
-          <MetricCard title="Experiment Plans" value={totalPlans} detail="design packs" />
-          <MetricCard title="Research Agents" value={totalAgents} detail="supervised workflows" />
-        </div>
+        {error && <div className="mt-6"><ErrorBanner message="Failed to load projects." /></div>}
 
-        <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-          <Panel title="All Projects" meta={`${projects?.length ?? 0} total`}>
-            {isLoading ? <LoadingSpinner text="Loading projects..." /> : error ? (
-              <p className="text-sm text-red-600 dark:text-red-400">Failed to load projects.</p>
+        <StatStrip
+          className="mt-8"
+          items={[
+            { label: "Projects", value: projects?.length ?? 0, detail: "active workspaces" },
+            { label: "Briefs", value: totalBriefs, detail: "grounded syntheses" },
+            { label: "Evidence", value: totalEvidence, detail: "source-backed items" },
+            { label: "Plans", value: totalPlans, detail: "experiment packs" },
+          ]}
+        />
+
+        <div className="mt-9 grid gap-6 lg:grid-cols-[1fr_360px]">
+          <Panel
+            title="All projects"
+            meta={`${projects?.length ?? 0} total`}
+            actions={
+              <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink3">
+                Open to continue
+              </span>
+            }
+          >
+            {isLoading ? (
+              <LoadingSpinner text="Loading projects..." />
             ) : projects?.length ? (
-              <div className="grid gap-3">
-                {projects.map((project) => (
-                  <button
-                    key={project.id}
-                    onClick={() => router.push(`/projects/${project.id}/workspace`)}
-                    className="w-full rounded-lg border border-slate-200 bg-white p-4 text-left transition-all hover:border-emerald-300 hover:shadow-sm dark:border-slate-600 dark:bg-slate-800 dark:hover:border-emerald-600"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-semibold text-slate-900 dark:text-slate-100">{project.name}</h3>
-                        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 line-clamp-2">{project.description || "No description"}</p>
+              <div>
+                {projects.map((project, index) => {
+                  const latest = project.briefs?.[0];
+                  const evidenceCount =
+                    project.briefs?.flatMap((b) => b.evidence_items ?? []).length ?? 0;
+                  return (
+                    <Link
+                      key={project.id}
+                      href={`/projects/${project.id}/workspace`}
+                      className="group grid gap-3 border-t border-hairline-soft py-5 first:border-t-0 first:pt-0 sm:grid-cols-[34px_1fr_auto] sm:items-start"
+                    >
+                      <span className="pt-0.5 font-mono text-[10px] tracking-[0.12em] text-ink3">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-display text-[24px] leading-tight tracking-[-0.02em] text-ink transition group-hover:text-accent">
+                            {project.name}
+                          </h3>
+                          <StatusBadge value={latest ? "ready" : "pending"} />
+                        </div>
+                        <p className="mt-1.5 line-clamp-2 max-w-[64ch] text-[12px] leading-relaxed text-ink2">
+                          {latest?.title ?? project.description ?? "No description"}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 font-mono text-[9px] uppercase tracking-[0.1em] text-ink3">
+                          <span>{project.briefs?.length ?? 0} briefs</span>
+                          <span>{evidenceCount} evidence</span>
+                          <span>{project.experiment_plans?.length ?? 0} plans</span>
+                          <span>{project.memory?.length ?? 0} memory</span>
+                        </div>
                       </div>
-                      <svg className="mt-1 h-4 w-4 flex-shrink-0 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-                    </div>
-                    <div className="mt-3 flex flex-wrap gap-2 text-xs text-slate-400 dark:text-slate-500">
-                      <span>{project.briefs?.length ?? 0} briefs</span>
-                      <span className="text-slate-300 dark:text-slate-500">|</span>
-                      <span>{project.experiment_plans?.length ?? 0} plans</span>
-                      <span className="text-slate-300 dark:text-slate-500">|</span>
-                      <span>{project.memory?.length ?? 0} memory items</span>
-                    </div>
-                  </button>
-                ))}
+                      <span className="hidden items-center gap-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ink3 transition group-hover:text-accent sm:inline-flex">
+                        Open
+                        <ArrowUpRight className="h-3 w-3" />
+                      </span>
+                    </Link>
+                  );
+                })}
               </div>
-            ) : <EmptyState text="Create your first research project to get started." />}
+            ) : (
+              <EmptyState
+                text="Create your first research project. Every investigation begins with a question."
+                action={
+                  <a href="#new-project" className="btn btn-primary">
+                    <Plus className="h-3.5 w-3.5" />
+                    Create project
+                  </a>
+                }
+              />
+            )}
           </Panel>
 
-          <Panel title="New Project">
-            {createError && (
-              <div className="mb-3 rounded-md border border-red-200 bg-red-50 p-2 text-xs text-red-700 dark:border-red-800 dark:bg-red-900/30 dark:text-red-300">{createError}</div>
-            )}
-            <form className="grid gap-4" onSubmit={createProject}>
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600 dark:text-slate-300">Project Name</label>
-                <input className="w-full rounded-md border border-slate-300 p-2 text-sm focus:border-emerald-500 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-emerald-400" name="name" placeholder="e.g., Literature Review on RAG" required />
-              </div>
-              <button
-                className="rounded-md bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:opacity-50"
-                disabled={busy}
-              >
-                {busy ? "Creating..." : "Create Project"}
-              </button>
-            </form>
-          </Panel>
+          <aside className="grid gap-6">
+            <Panel id="new-project" title="New project" meta="start here">
+              {createError && <div className="mb-4"><ErrorBanner message={createError} /></div>}
+              <form className="grid gap-4" onSubmit={createProject}>
+                <label className="grid gap-1.5">
+                  <span className="kicker">Project name</span>
+                  <input
+                    className="input"
+                    name="name"
+                    placeholder="e.g., Retrieval quality review"
+                    required
+                  />
+                </label>
+                <label className="grid gap-1.5">
+                  <span className="kicker">Description</span>
+                  <textarea
+                    className="input resize-y"
+                    name="description"
+                    rows={3}
+                    placeholder="What is this investigation about?"
+                  />
+                </label>
+                <button className="btn btn-primary w-full" disabled={busy}>
+                  {busy ? "Creating..." : "Create project"}
+                </button>
+              </form>
+              <p className="mt-4 border-t border-hairline-soft pt-3 text-[11px] leading-relaxed text-ink3">
+                A project holds briefs, evidence, memory, source papers, graph nodes and experiment
+                plans.
+              </p>
+            </Panel>
+
+            <Panel title="What lives inside" meta="structure">
+              <dl className="grid gap-3">
+                {[
+                  ["Question", "The root of the investigation."],
+                  ["Brief", "A grounded synthesis with findings."],
+                  ["Evidence", "Claims, methods, datasets, limitations."],
+                  ["Graph", "Relationships across the whole project."],
+                  ["Plan", "A reproducible experiment design."],
+                ].map(([term, definition]) => (
+                  <div key={term} className="border-t border-hairline-soft pt-3 first:border-t-0 first:pt-0">
+                    <dt className="text-[12px] font-medium text-ink">{term}</dt>
+                    <dd className="mt-0.5 text-[11px] leading-relaxed text-ink3">{definition}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Panel>
+          </aside>
         </div>
       </div>
     </SidebarLayout>

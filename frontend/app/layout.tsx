@@ -1,22 +1,21 @@
 import "./globals.css";
-import { Fraunces, DM_Sans, JetBrains_Mono } from "next/font/google";
+import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import { AuthProvider } from "../components/AuthProvider";
 import { ThemeProvider } from "../components/ThemeProvider";
-// ponytail: ThemeToggle moved into Sidebar, no floating button
 
-const fraunces = Fraunces({
+const instrument = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-instrument",
   display: "swap",
-  weight: ["300", "400", "600", "700", "900"],
+  weight: ["400"],
   style: ["normal", "italic"],
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-inter",
   display: "swap",
-  weight: ["400", "500", "700"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 const jetbrains = JetBrains_Mono({
@@ -27,16 +26,49 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Research Assistant - Every claim cites its source",
+  title: {
+    default: "SYNORA — Research intelligence, connected",
+    template: "%s — SYNORA",
+  },
   description:
-    "Citation-grounded research intelligence. Ask a question, get a brief where every claim traces to its paper. Search across arXiv, PubMed, OpenAlex and more.",
+    "Synora is an AI research intelligence platform. Explore scientific literature, connect evidence, understand methodologies and turn findings into reproducible experiments.",
+  applicationName: "Synora",
+  keywords: [
+    "research intelligence",
+    "scientific literature",
+    "evidence",
+    "research graph",
+    "experiment planning",
+  ],
+  openGraph: {
+    title: "SYNORA — Research intelligence, connected",
+    description:
+      "Every discovery begins with a better question. Connect evidence, methods and experiments in one intelligent research workspace.",
+    siteName: "Synora",
+    type: "website",
+  },
+};
+
+export const viewport = {
+  themeColor: "#090C12",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${dmSans.variable} ${jetbrains.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${instrument.variable} ${inter.variable} ${jetbrains.variable}`}
+    >
       <body>
-        <ThemeProvider attribute="class" defaultTheme="light" disableTransitionOnChange>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
           <AuthProvider>{children}</AuthProvider>
         </ThemeProvider>
       </body>

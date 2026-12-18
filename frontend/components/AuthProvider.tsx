@@ -49,21 +49,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
+    let cancelled = false;
+    let subscription: { unsubscribe: () => void } | undefined;
+
     initClient().then(() => {
+      if (cancelled) return;
       const supabase = createClient();
-      if (!supabase) { setIsLoaded(true); return; }
+      if (!supabase) {
+        setIsLoaded(true);
+        return;
+      }
       supabase.auth.getSession().then(({ data: { session } }: any) => {
+        if (cancelled) return;
         setUser(toAuthUser(session?.user ?? null));
         setIsLoaded(true);
       });
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
+      const { data } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
         setUser(toAuthUser(session?.user ?? null));
         setIsLoaded(true);
         router.refresh();
       });
-      return () => subscription.unsubscribe();
+      subscription = data.subscription;
     });
-  }, []);
+
+    return () => {
+      cancelled = true;
+      subscription?.unsubscribe();
+    };
+  }, [router]);
 
   const getToken = async () => {
     const supabase = createClient();

@@ -4,15 +4,30 @@ import type { EvidenceItem } from "../lib/api";
 import { StatusBadge } from "./ui";
 
 export default function EvidenceCard({ item }: { item: EvidenceItem }) {
+  const confidence =
+    typeof item.confidence_score === "number"
+      ? item.confidence_score.toFixed(2)
+      : item.confidence ?? "—";
+
   return (
-    <article className="rounded-md border border-slate-200 bg-slate-50 p-4">
+    <article className="rounded-lg border border-hairline bg-canvas2 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <StatusBadge value={item.extraction_type} />
-        <span className="max-w-[12rem] truncate text-xs text-slate-500" title={item.source_id}>
-          {item.source_id}
+        <span className="font-mono text-[8px] uppercase tracking-[0.1em] text-ink3">
+          confidence {confidence}
         </span>
       </div>
-      <p className="mt-3 line-clamp-4 text-sm leading-6 text-slate-800">{item.claim}</p>
+      <p className="mt-2.5 line-clamp-4 text-[12px] leading-relaxed text-ink2">{item.claim}</p>
+      {item.source_quote && (
+        <figure className="mt-3 border-l border-accent pl-3">
+          <blockquote className="line-clamp-3 text-[11px] italic leading-relaxed text-ink3">
+            “{item.source_quote}”
+          </blockquote>
+        </figure>
+      )}
+      <p className="mt-2.5 truncate font-mono text-[8px] text-ink3" title={item.source_id}>
+        {item.source_id}
+      </p>
     </article>
   );
 }
