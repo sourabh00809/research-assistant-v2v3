@@ -29,7 +29,7 @@ function Nav({ isSignedIn }: { isSignedIn: boolean }) {
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-hairline backdrop-blur-xl"
+      className="sticky top-0 z-50 border-b border-line backdrop-blur-xl"
       style={{ backgroundColor: "color-mix(in srgb, var(--bg) 82%, transparent)" }}
     >
       <div className="shell flex h-[72px] items-center justify-between gap-6">
@@ -82,7 +82,7 @@ function Nav({ isSignedIn }: { isSignedIn: boolean }) {
       </div>
 
       {open && (
-        <div className="border-t border-hairline bg-canvas2 lg:hidden">
+        <div className="border-t border-line bg-bg2 lg:hidden">
           <div className="shell grid gap-1 py-4">
             {NAV.map((item) => (
               <a
@@ -94,7 +94,7 @@ function Nav({ isSignedIn }: { isSignedIn: boolean }) {
                 {item.label}
               </a>
             ))}
-            <div className="mt-3 grid gap-2 border-t border-hairline pt-3">
+            <div className="mt-3 grid gap-2 border-t border-line pt-3">
               <Link href={workspaceHref} className="btn btn-primary w-full">
                 {isSignedIn ? "Open workspace" : "Start researching"}
               </Link>
@@ -131,14 +131,14 @@ export default function Home() {
         <section className="relative overflow-hidden border-b border-line">
           <div className="pointer-events-none absolute inset-0 bg-grid opacity-40 mask-fade-y" aria-hidden="true" />
           <div
-            className="pointer-events-none absolute -right-[18%] top-[-24%] h-[600px] w-[600px] rounded-full opacity-70 blur-3xl"
+            className="pointer-events-none absolute -right-[18%] top-[-24%] h-[480px] w-[480px] rounded-full opacity-70 blur-3xl"
             style={{
               background:
                 "radial-gradient(circle, color-mix(in srgb, var(--accent) 12%, transparent), transparent 66%)",
             }}
             aria-hidden="true"
           />
-          <div className="shell relative grid gap-8 pt-12 lg:grid-cols-12 lg:items-center lg:gap-4 lg:pb-24 lg:pt-20">
+          <div className="shell relative grid gap-6 pt-8 lg:grid-cols-12 lg:items-center lg:gap-4 lg:pb-16 lg:pt-14">
             <div className="relative z-10 lg:col-span-6">
               <div className="animate-fade-up inline-flex items-center gap-2.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -147,55 +147,51 @@ export default function Home() {
                 </span>
               </div>
 
-              <h1 className="animate-fade-up mt-4 font-display text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.87] tracking-tightest text-ink" style={{ animationDelay: "80ms" }}>
+              <h1 className="animate-fade-up mt-2 font-display text-[clamp(2.5rem,6vw,4rem)] leading-[0.87] tracking-tightest text-bg" style={{ animationDelay: "80ms" }}>
                 Better
                 <br />
                 <em className="italic text-accent">question.</em>
               </h1>
 
-              <p className="animate-fade-up mt-4 max-w-[48ch] text-[14px] leading-[1.6] text-ink2" style={{ animationDelay: "160ms" }}>
+              <p className="animate-fade-up mt-2 max-w-[44ch] text-[13px] leading-[1.5] text-ink2" style={{ animationDelay: "160ms" }}>
                 Connect evidence, understand methods, turn findings into reproducible experiments — in one workspace.
               </p>
 
-              <div className="animate-fade-up mt-6 flex flex-wrap items-center gap-2" style={{ animationDelay: "240ms" }}>
-                <Link href={primaryHref} className="btn btn-primary !px-4 !py-2.5">
+              <div className="animate-fade-up mt-4 flex flex-wrap items-center gap-2" style={{ animationDelay: "240ms" }}>
+                <Link href={primaryHref} className="btn btn-primary !px-3 !py-2">
                   Start
-                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                 </Link>
-                <a href="#platform" className="btn btn-secondary !px-4 !py-2.5">
+                <a href="#platform" className="btn btn-secondary !px-3 !py-2">
                   Explore
                 </a>
               </div>
 
-              <div className="animate-fade-up mt-6 grid max-w-[400px] grid-cols-2 gap-3 border-t border-line pt-4" style={{ animationDelay: "320ms" }}>
+              <div className="animate-fade-up mt-3 grid max-w-[360px] grid-cols-2 gap-2 border-t border-line pt-3" style={{ animationDelay: "320ms" }}>
                 <div>
-                  <p className="font-display text-[22px] leading-none tracking-[-0.03em] text-ink">∞</p>
+                  <p className="font-display text-[20px] leading-none tracking-[-0.03em] text-bg">∞</p>
                   <p className="mt-1.5 font-mono text-[7px] uppercase leading-relaxed tracking-[0.14em] text-ink3">traceable paths</p>
                 </div>
                 <div>
-                  <p className="font-display text-[22px] leading-none tracking-[-0.03em] text-ink">01</p>
+                  <p className="font-display text-[20px] leading-none tracking-[-0.03em] text-bg">01</p>
                   <p className="mt-1.5 font-mono text-[7px] uppercase leading-relaxed tracking-[0.14em] text-ink3">evidence model</p>
-                </div>
-                <div>
-                  <p className="font-display text-[22px] leading-none tracking-[-0.03em] text-ink">06</p>
-                  <p className="mt-1.5 font-mono text-[7px] uppercase leading-relaxed tracking-[0.14em] text-ink3">scholarly sources</p>
                 </div>
               </div>
 
-              <p className="animate-fade-up mt-4 max-w-[50ch] text-[11px] leading-relaxed text-ink3" style={{ animationDelay: "380ms" }}>
+              <p className="animate-fade-up mt-2 max-w-[46ch] text-[10px] leading-relaxed text-ink3" style={{ animationDelay: "360ms" }}>
                 Every evidence item keeps its source quote, semantic score and retrieval trace. No black boxes.
               </p>
 
               <TextAnimator
                 words={["traceable", "connected", "reproducible", "evidence-based"]}
                 delay={500}
-                className="animate-fade-up mt-4 block text-[10px] text-accent"
+                className="animate-fade-up mt-2 block text-[10px] text-accent"
               />
             </div>
 
-            <div className="relative z-0 lg:col-span-6 lg:-ml-8">
+            <div className="relative z-0 lg:col-span-6 lg:-ml-6">
               <ResearchNetwork />
             </div>
           </div>
@@ -203,20 +199,20 @@ export default function Home() {
 
         {/* WORKFLOW */}
         <section id="platform" className="border-y border-line bg-bg2">
-          <div className="shell py-12 lg:py-20">
-            <div className="grid gap-8 lg:grid-cols-12 lg:gap-14">
+          <div className="shell py-8 lg:py-16">
+            <div className="grid gap-6 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-4">
-                <div className="lg:sticky lg:top-16">
+                <div className="lg:sticky lg:top-12">
                   <p className="kicker">The workflow</p>
-                  <h2 className="mt-2 font-display text-[32px] leading-[0.94] tracking-[-0.04em] text-ink sm:text-[44px]">
+                  <h2 className="mt-1 font-display text-[30px] leading-[0.94] tracking-[-0.04em] text-bg sm:text-[40px]">
                     From question
                     <br />
                     to <em className="italic text-accent">discovery.</em>
                   </h2>
-                  <p className="mt-3 max-w-[30ch] text-[12px] leading-relaxed text-ink2">
+                  <p className="mt-2 max-w-[28ch] text-[11px] leading-relaxed text-ink2">
                     Five moves, one continuous research environment. Every step preserves the provenance of the one before it.
                   </p>
-                  <div className="mt-6 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-3 font-mono text-[7px] uppercase tracking-[0.16em] text-ink3">
+                  <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 border-t border-line pt-2 font-mono text-[7px] uppercase tracking-[0.16em] text-ink3">
                     <span>Parallel retrieval</span>
                     <span>Supervised agents</span>
                     <span>Exportable output</span>
@@ -228,14 +224,14 @@ export default function Home() {
                 {WORKFLOW.map((step, index) => (
                   <div
                     key={step.n}
-                    className="grid grid-cols-[36px_1fr] gap-3 border-t border-line py-5 last:border-b sm:grid-cols-[52px_1fr] sm:gap-4"
+                    className="grid grid-cols-[32px_1fr] gap-2 border-t border-line py-3 last:border-b sm:grid-cols-[48px_1fr] sm:gap-3"
                   >
-                    <span className="font-display text-[24px] leading-none tracking-[-0.04em] text-ink3 transition group-hover:text-accent">
+                    <span className="font-display text-[22px] leading-none tracking-[-0.04em] text-ink3 transition group-hover:text-accent">
                       {step.n}
                     </span>
                     <div>
-                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <h3 className="font-display text-[24px] leading-none tracking-[-0.03em] text-ink">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                        <h3 className="font-display text-[22px] leading-none tracking-[-0.03em] text-bg">
                           {step.title}
                         </h3>
                         <span className="font-mono text-[7px] uppercase tracking-[0.16em] text-ink3">
@@ -252,19 +248,18 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-line bg-bg2">
-        <div className="shell flex flex-col gap-6 py-8 lg:flex-row lg:items-start lg:justify-between">
+        <div className="shell flex flex-col gap-4 py-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <Wordmark tagline />
-            <p className="mt-3 max-w-[30ch] text-[10px] leading-relaxed text-ink3">
+            <p className="mt-1 max-w-[28ch] text-[9px] leading-relaxed text-ink3">
               Research intelligence, connected.
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-8 gap-y-2 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
             {NAV.map((item) => (
               <div key={item.label}>
-                <p className="kicker mb-1">{item.label}</p>
-                <a href={item.href} className="block py-1 text-[10px] text-ink2 transition hover:text-ink">
+                <a href={item.href} className="block py-1 text-[9px] text-ink2 transition hover:text-ink">
                   {item.label}
                 </a>
               </div>
@@ -272,7 +267,7 @@ export default function Home() {
           </div>
 
           <div>
-            <p className="font-display text-[18px] leading-tight tracking-[-0.02em] text-ink">
+            <p className="font-display text-[16px] leading-tight tracking-[-0.02em] text-bg">
               Research intelligence,
               <br />
               connected.
@@ -280,7 +275,7 @@ export default function Home() {
           </div>
         </div>
         <div className="border-t border-line">
-          <div className="shell flex flex-wrap items-center justify-between gap-2 py-3 font-mono text-[7px] uppercase tracking-[0.16em] text-ink3">
+          <div className="shell flex flex-wrap items-center justify-between gap-2 py-2 font-mono text-[7px] uppercase tracking-[0.16em] text-ink3">
             <span>© 2026 Synora</span>
             <span>Evidence first · provenance always</span>
           </div>

@@ -111,10 +111,6 @@
     background: var(--line);
   }
 
-  .border-hairline {
-    border: 1px solid var(--line);
-  }
-
   .btn {
     display: inline-flex;
     align-items: center;
@@ -155,10 +151,6 @@
     border-color: color-mix(in srgb, var(--line) 55%, var(--text-3));
     color: var(--text);
     background: var(--surface-2);
-  }
-
-  .shadow-glow {
-    box-shadow: 0 0 0 1px rgba(101,217,239,0.16), 0 18px 70px -30px rgba(101,217,239,0.32);
   }
 
   .btn-ghost {
@@ -205,19 +197,6 @@
   }
   .text-pretty {
     text-wrap: pretty;
-  }
-  .bg-grid {
-    background-image: linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
-    background-size: 56px 56px;
-  }
-  .mask-fade-y {
-    -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
-  }
-  .mask-fade-x {
-    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   }
 }
 
