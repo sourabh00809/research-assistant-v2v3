@@ -176,7 +176,7 @@ export default function Home() {
             }}
             aria-hidden="true"
           />
-          <div className="shell relative grid gap-6 pt-8 lg:grid-cols-12 lg:items-center lg:gap-4 lg:pb-16 lg:pt-14">
+          <div className="shell relative grid gap-6 pt-8 lg:grid-cols-12 lg:items-center lg:gap-4 lg:pb-16 lg:pt-14 section-stagger">
             <div className="relative z-10 lg:col-span-6">
               <div className="inline-flex items-center gap-2.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -236,7 +236,7 @@ export default function Home() {
         </section>
 
         {/* WORKFLOW - designed per baseline-ui skill: accessible primitives */}
-        <section id="platform" className="border-y border-line bg-bg2">
+        <section id="platform" className="border-y border-line bg-bg2 section-stagger">
           <div className="shell py-8 lg:py-16">
             <div className="grid gap-6 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-4">
@@ -285,7 +285,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-bg2">
+      <footer className="border-t border-line bg-bg2 section-stagger">
         <div className="shell flex flex-col gap-4 py-6 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <Wordmark tagline />

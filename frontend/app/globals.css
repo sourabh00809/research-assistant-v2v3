@@ -245,10 +245,23 @@
 /* Emil-design-eng skill: spring-based micro-interactions */
 .btn-primary:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+  transition: box-shadow 150ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-primary:focus-visible:hover {
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 48%, transparent);
 }
 
 .btn-primary:active:focus-visible {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+  transform: scale(0.98);
+  transition: box-shadow 100ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 100ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Focus return with spring ease */
+.btn-primary:focus-visible:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 /* Reduced motion: preserve interactivity without animation */
@@ -256,7 +269,55 @@
   .btn-primary:focus-visible {
     box-shadow: 0 0 0 2px var(--accent);
   }
+  .btn-primary:focus-visible:hover {
+    box-shadow: 0 0 0 4px var(--accent);
+  }
+  .btn-primary:active:focus-visible {
+    transform: none;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .section-stagger > * {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }
+
+/* Emil-design-eng skill: page entrance spring animations */
+@keyframes spring-enter {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes spring-scale {
+  from { transform: scale(0.95); }
+  to { transform: scale(1); }
+}
+
+/* Staggered spring entrance for section elements */
+.section-stagger > *:nth-child(1) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.1s forwards; }
+.section-stagger > *:nth-child(2) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.2s forwards; }
+.section-stagger > *:nth-child(3) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.3s forwards; }
+.section-stagger > *:nth-child(4) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.4s forwards; }
+.section-stagger > *:nth-child(5) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.5s forwards; }
+
+/* Emil-design-eng skill: page entrance spring animations */
+@keyframes spring-enter {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes spring-scale {
+  from { transform: scale(0.95); }
+  to { transform: scale(1); }
+}
+
+/* Staggered spring entrance for section elements */
+.section-stagger > *:nth-child(1) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.1s forwards; }
+.section-stagger > *:nth-child(2) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.2s forwards; }
+.section-stagger > *:nth-child(3) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.3s forwards; }
+.section-stagger > *:nth-child(4) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.4s forwards; }
+.section-stagger > *:nth-child(5) { animation: spring-enter 600ms cubic-bezier(0.34,1.56,0.64,1) 0.5s forwards; }
 
 /* Hero network line drawing */
 .network-line {
