@@ -111,7 +111,7 @@ export default function Sidebar({
     return pathname.startsWith(item.href);
   };
 
-  const themeToggle = () => { console.log("theme toggle"); };
+  const themeToggle = () => setTheme(theme === "dark" ? "light" : "dark");
 
   const renderContent = (collapsed) => {
     <>
