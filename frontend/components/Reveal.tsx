@@ -3,8 +3,9 @@
 import { useEffect, useRef } from "react";
 
 /* Fixing-motion-performance skill: prefers-reduced-motion respect */
-const RESPECTS_REDUCED_MOTION = typeof IntersectionObserver !== "undefined"
-  && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isClient = typeof window !== "undefined";
+const RESPECTS_REDUCED_MOTION =
+  isClient && typeof IntersectionObserver !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Interface-design skill: craft checks - progressive enhancement */
 const REVEAL_THRESHOLD = 0.01;

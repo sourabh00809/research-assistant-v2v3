@@ -142,9 +142,12 @@ function Nav({ isSignedIn }: { isSignedIn: boolean }) {
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const primaryHref = isLoaded && isSignedIn ? "/projects" : "/login";
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(
+  typeof window !== "undefined" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : false
+);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mediaQuery.matches);
     const handler = () => setReducedMotion(mediaQuery.matches);

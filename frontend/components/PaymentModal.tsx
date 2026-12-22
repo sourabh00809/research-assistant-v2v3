@@ -39,6 +39,7 @@ export function PaymentModal({
 
   /* fixing-accessibility skill: escape key handling */
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
         onCancel();
@@ -50,6 +51,7 @@ export function PaymentModal({
 
   /* fixing-accessibility skill: focus trap */
   useEffect(() => {
+    if (typeof window === "undefined") return;
     const focusableSelectors = [
       'button[aura-label]',
       'input',

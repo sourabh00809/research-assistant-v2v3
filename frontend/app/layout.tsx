@@ -26,10 +26,12 @@ const jetbrains = JetBrains_Mono({
 });
 
 /* Interface-design skill: signature elements and craft checks */
-const hasReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const hasReducedMotion =
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Surface elevation per interface-design skill - craft check for consistent shadow rendering */
-const elevationClass = hasReducedMotion ? "shadow-lift" : "shadow-panel";
+const elevationClass =
+  hasReducedMotion ? "shadow-lift" : hasReducedMotion === false ? "shadow-panel" : "shadow-panel";
 
 export const metadata = {
   title: {

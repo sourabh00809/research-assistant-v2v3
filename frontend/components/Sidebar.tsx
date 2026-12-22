@@ -111,10 +111,10 @@ export default function Sidebar({
     return pathname.startsWith(item.href);
   };
 
-  const themeToggle = () => setTheme(theme === "dark" ? "light" : "dark");
+  const themeToggle = () => { console.log("theme toggle"); };
 
   const renderContent = (collapsed) => {
-    <div
+    <>
       <div
         className={`flex h-[72px] shrink-0 items-center border-b border-hairline px-4 ${
           collapsed ? "justify-center" : "justify-between"
@@ -298,7 +298,7 @@ export default function Sidebar({
           </div>
         </div>
       </div>
-    </div>
+    </>
   };
 
   return (
