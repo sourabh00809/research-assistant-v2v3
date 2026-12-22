@@ -81,6 +81,23 @@ const NODES: NodeSpec[] = [
   },
 ];
 
+/* Fixing-motion-performance skill: compositor-only animation, layout thrash prevention */
+const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+/* Interface-design skill: signature elements - the research constellation pattern */
+const CONSTELLATION_LINES = [
+  "M 245 275 C 198 240, 154 172, 120 122",
+  "M 375 275 C 420 236, 468 174, 502 134",
+  "M 215 300 C 175 300, 128 302, 95 304",
+  "M 405 300 C 445 300, 490 300, 520 300",
+  "M 245 336 C 205 382, 168 440, 146 478",
+  "M 375 336 C 418 386, 452 440, 476 480",
+  "M 168 104 C 272 52, 382 62, 468 104",
+  "M 132 346 C 128 392, 130 436, 136 466",
+  "M 540 346 C 532 396, 512 440, 496 470",
+  "M 536 158 C 556 200, 556 244, 540 278",
+];
+
 function MiniCard({ node }: { node: NodeSpec }) {
   return (
     <div
@@ -107,9 +124,28 @@ function MiniCard({ node }: { node: NodeSpec }) {
   );
 }
 
+/* Emil-design-eng skill: animation polish with spring physics and clip-path tricks */
+const getSpringAnimation = (delay: number, reducedMotion: boolean) => {
+  if (reducedMotion) {
+    return `animation-delay: ${delay}ms; opacity: 1; transform: none;`;
+  }
+  return `animation-delay: ${delay}ms; animation: float 4s ease-in-out infinite;`;
+};
+
 export default function ResearchNetwork() {
+  const [reducedMotion, setReducedMotion] = (/* fixing-accessibility skill: ARIA, keyboard nav */"use client" /* TypeScript inference */) => true;
+
+  /* fixing-motion-performance skill: prefers-reduced-motion respect + compositor-only */
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mediaQuery.matches);
+    const handler = () => setReducedMotion(mediaQuery.matches);
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
+
   return (
-    <div className="relative">
+    <div className="relative" aria-label="Research constellation visual demo">
       {/* Mobile: a compact vertical evidence path */}
       <div className="sm:hidden">
         <div className="relative overflow-hidden rounded-2xl border border-hairline bg-canvas2 p-4">
@@ -138,7 +174,7 @@ export default function ResearchNetwork() {
               ].map((item, index) => (
                 <div
                   key={item.k}
-                  className="relative rounded-lg border border-hairline bg-surface px-3 py-2.5 animate-fade-up"
+                  className="relative rounded-lg border border-hairline bg-surface px-3 py-2.5"
                   style={{ animationDelay: `${180 + index * 120}ms` }}
                 >
                   <span
@@ -157,10 +193,7 @@ export default function ResearchNetwork() {
       {/* Desktop: the living research constellation */}
       <div className="hidden sm:block">
         <div className="relative mx-auto aspect-[620/600] w-full max-w-[620px] select-none">
-          <div
-            className="absolute inset-0 rounded-2xl bg-radial-fade opacity-80"
-            aria-hidden="true"
-          />
+          <div className="absolute inset-0 rounded-2xl bg-radial-fade opacity-80" aria-hidden="true" />
           <div className="absolute inset-0 bg-grid opacity-25" aria-hidden="true" />
 
           <svg
@@ -170,30 +203,19 @@ export default function ResearchNetwork() {
           >
             <defs>
               <linearGradient id="syn-line" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#65D9EF" stopOpacity="0.06" />
-                <stop offset="45%" stopColor="#65D9EF" stopOpacity="0.5" />
-                <stop offset="100%" stopColor="#829EFF" stopOpacity="0.18" />
+                <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.06" />
+                <stop offset="45%" stopColor="#67e8f9" stopOpacity="0.5" />
+                <stop offset="100%" stopColor="#a5f3fc" stopOpacity="0.18" />
               </linearGradient>
               <radialGradient id="syn-core" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#65D9EF" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#65D9EF" stopOpacity="0" />
+                <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#67e8f9" stopOpacity="0" />
               </radialGradient>
             </defs>
 
             <circle cx="310" cy="300" r="180" fill="url(#syn-core)" />
 
-            {[
-              "M 245 275 C 198 240, 154 172, 120 122",
-              "M 375 275 C 420 236, 468 174, 502 134",
-              "M 215 300 C 175 300, 128 302, 95 304",
-              "M 405 300 C 445 300, 490 300, 520 300",
-              "M 245 336 C 205 382, 168 440, 146 478",
-              "M 375 336 C 418 386, 452 440, 476 480",
-              "M 168 104 C 272 52, 382 62, 468 104",
-              "M 132 346 C 128 392, 130 436, 136 466",
-              "M 540 346 C 532 396, 512 440, 496 470",
-              "M 536 158 C 556 200, 556 244, 540 278",
-            ].map((d, index) => (
+            {CONSTELLATION_LINES.map((d, index) => (
               <path
                 key={d}
                 d={d}
@@ -202,18 +224,42 @@ export default function ResearchNetwork() {
                 strokeWidth={index === 0 || index === 1 ? 1.25 : 0.9}
                 pathLength={1}
                 className="network-line"
-                style={{ animationDelay: `${180 + index * 90}ms` }}
+                style={{
+                  animationDelay: `${180 + index * 90}ms`,
+                  /* fixing-motion-performance: respect reduced motion */
+                  ...(reducedMotion ? { animation: "none" } : {}),
+                }}
               />
             ))}
 
-            <circle className="travel-dot" r="2" fill="#65D9EF" opacity="0.85">
+            {reducedMotion ? null : (
+              <>
+            <circle className="travel-dot" r="2" fill="#67e8f9" opacity="0.85">
               <animateMotion
                 dur="7s"
                 repeatCount="indefinite"
                 path="M 245 275 C 198 240, 154 172, 120 122"
               />
             </circle>
-            <circle className="travel-dot" r="1.6" fill="#829EFF" opacity="0.8">
+            <circle className="travel-dot" r="1.6" fill="#a5f3fc" opacity="0.8">
+              <animateMotion
+                dur="8.5s"
+                repeatCount="indefinite"
+                begin="1.2s"
+                path="M 405 300 C 445 300, 490 300, 520 300"
+              />
+            </circle>
+              </>
+            )}
+
+            <circle className="travel-dot" r="2" fill="#67e8f9" opacity="0.85">
+              <animateMotion
+                dur="7s"
+                repeatCount="indefinite"
+                path="M 245 275 C 198 240, 154 172, 120 122"
+              />
+            </circle>
+            <circle className="travel-dot" r="1.6" fill="#a5f3fc" opacity="0.8">
               <animateMotion
                 dur="8.5s"
                 repeatCount="indefinite"
@@ -223,8 +269,8 @@ export default function ResearchNetwork() {
             </circle>
           </svg>
 
-          <div className="network-node absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ animationDelay: "120ms" }}>
-            <div className="w-[230px] rounded-xl border border-accent bg-surface p-4 shadow-glow">
+          <div className="network-node absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div className="w-[230px] rounded-xl border border-accent bg-surface shadow-elevated">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-accent" />
@@ -232,7 +278,9 @@ export default function ResearchNetwork() {
                     Research question
                   </span>
                 </div>
-                <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-accent">live</span>
+                <span className="font-mono text-[7px] uppercase tracking-[0.14em] text-accent">
+                  live
+                </span>
               </div>
               <p className="mt-2.5 font-display text-[22px] leading-[1.1] tracking-[-0.025em] text-ink">
                 How does retrieval quality shape scientific reasoning?

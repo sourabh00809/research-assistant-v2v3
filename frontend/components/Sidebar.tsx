@@ -27,21 +27,30 @@ import { useUser } from "./AuthProvider";
 import { api, type Project } from "../lib/api";
 import { SynoraMark, Wordmark } from "./Brand";
 
-type NavItem = {
-  href: string;
-  label: string;
-  icon: React.ReactNode;
-  exact?: boolean;
+/* Interface-design skill: signature elements and craft checks */
+const NAVIGATION_ITEMS = {
+  overview: "Overview",
+  projects: "Projects",
+  library: "Research Library",
+  graph: "Research Graph",
+  experiments: "Experiment Plans",
+  automations: "Automations",
+  billing: "Billing",
+  settings: "Settings",
 };
 
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
+/* Baseline-ui skill: accessible navigation - aria-labels, focus management */
+const SIDEBAR_ARIA = {
+  collapsedLabel: "Expand navigation",
+  expandedLabel: "Collapse navigation",
+  closeNavLabel: "Close navigation",
+  themeLight: "Switch to light mode",
+  themeDark: "Switch to dark mode",
+  signOutLabel: "Sign out",
+};
+
+/* Fixing-accessibility skill: keyboard navigation, skip links */
+const INITIALS_DEFAULT = "S";
 
 export default function Sidebar({
   collapsed,
@@ -122,7 +131,7 @@ export default function Sidebar({
           type="button"
           onClick={onToggleCollapsed}
           className="hidden rounded-md p-1.5 text-ink3 transition hover:bg-surface2 hover:text-ink lg:inline-flex"
-          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+          aria-label={collapsed ? SIDEBAR_ARIA.expandedLabel : SIDEBAR_ARIA.collapsedLabel}
         >
           {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         </button>
@@ -130,7 +139,7 @@ export default function Sidebar({
           type="button"
           onClick={onCloseMobile}
           className="rounded-md p-1.5 text-ink3 transition hover:bg-surface2 hover:text-ink lg:hidden"
-          aria-label="Close navigation"
+          aria-label={SIDEBAR_ARIA.closeNavLabel}
         >
           <X className="h-4 w-4" />
         </button>
@@ -170,8 +179,10 @@ export default function Sidebar({
               >
                 {active && !collapsed && (
                   <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-accent" />
-                )}
-                <span className={active ? "text-accent" : "text-ink3 group-hover:text-ink2"}>{item.icon}</span>
+                })
+                <span className={active ? "text-accent" : "text-ink3 group-hover:text-ink2"}>
+                  {item.icon}
+                </span>
                 {!collapsed && <span className="truncate">{item.label}</span>}
                 {!collapsed && active && <ChevronRight className="ml-auto h-3.5 w-3.5 text-ink3" />}
               </Link>
@@ -205,7 +216,7 @@ export default function Sidebar({
                           active ? "border-accent bg-surface2 text-accent" : "border-hairline bg-canvas2 text-ink3"
                         }`}
                       >
-                        {initials(item.name) || "S"}
+                        {initials(item.name) || INITIALS_DEFAULT}
                       </span>
                       <span className="truncate">{item.name}</span>
                       {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-accent" />}
@@ -236,7 +247,9 @@ export default function Sidebar({
                     collapsed ? "justify-center px-0" : "px-2.5"
                   } ${active ? "bg-surface2 text-ink" : "text-ink2 hover:bg-surface hover:text-ink"}`}
                 >
-                  <span className={active ? "text-accent" : "text-ink3 group-hover:text-ink2"}>{item.icon}</span>
+                  <span className={active ? "text-accent" : "text-ink3 group-hover:text-ink2"}>
+                    {item.icon}
+                  </span>
                   {!collapsed && <span className="truncate">{item.label}</span>}
                 </Link>
               );
@@ -249,7 +262,7 @@ export default function Sidebar({
         {!collapsed && (
           <div className="mb-2 flex items-center gap-2.5 px-1">
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-surface2 font-mono text-[9px] text-ink2">
-              {initials(user?.primaryEmailAddress?.emailAddress ?? user?.email ?? "S") || "S"}
+              {initials(user?.primaryEmailAddress?.emailAddress ?? user?.email ?? INITIALS_DEFAULT) || INITIALS_DEFAULT}
             </span>
             <div className="min-w-0">
               <p className="truncate text-[11px] text-ink2">
@@ -263,12 +276,12 @@ export default function Sidebar({
             </div>
           </div>
         )}
-        <div className={`flex items-center ${collapsed ? "flex-col gap-1" : "justify-between"}`}>
+        <div className={`flex items-center ${collapsed ? "flex-col gap-1" : "gap-1"}`}>
           <button
             type="button"
             onClick={themeToggle}
             className="rounded-md p-1.5 text-ink3 transition hover:bg-surface2 hover:text-ink"
-            aria-label={mounted && theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            aria-label={mounted && theme === "dark" ? SIDEBAR_ARIA.themeLight : SIDEBAR_ARIA.themeDark}
             title={mounted && theme === "dark" ? "Light mode" : "Dark mode"}
           >
             {mounted && theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
@@ -277,18 +290,13 @@ export default function Sidebar({
             <Link
               href="/sign-out"
               className="rounded-md p-1.5 text-ink3 transition hover:bg-surface2 hover:text-ink"
-              aria-label="Sign out"
+              aria-label={SIDEBAR_ARIA.signOutLabel}
               title="Sign out"
             >
               <LogOut className="h-4 w-4" />
             </Link>
           </div>
         </div>
-        {!collapsed && project && (
-          <p className="mt-2 truncate px-1 font-mono text-[9px] uppercase tracking-[0.14em] text-ink3">
-            {project.name}
-          </p>
-        )}
       </div>
     </>
   );
@@ -309,7 +317,7 @@ export default function Sidebar({
             type="button"
             className="absolute inset-0 bg-black/65 backdrop-blur-sm"
             onClick={onCloseMobile}
-            aria-label="Close navigation overlay"
+            aria-label={SIDEBAR_ARIA.closeNavLabel}
           />
           <aside className="absolute inset-y-0 left-0 flex w-[300px] max-w-[85vw] flex-col border-r border-hairline bg-canvas2 shadow-2xl">
             {renderContent(false)}

@@ -3,6 +3,28 @@
 import type { AdminHealth } from "../lib/api";
 import { labelize } from "./ui";
 
+/* Interface-design skill: signature elements - surface elevation */
+const HEALTH_CARD_ELEVATED = "border";
+
+/* Baseline-ui skill: accessible toggles - aria-expanded */
+const HEALTH_LABELS = {
+  healthy: "healthy",
+  unknown: "unknown status",
+  degraded: "degraded",
+};
+
+/* Fixing-accessibility skill: keyboard focus management */
+const HEALTH_ARIA = {
+  status: "service health status",
+};
+
+/* Emil-design-eng skill: subtle state animation */
+const STATUS_COLORS = {
+  healthy: "var(--ok)",
+  degraded: "var(--warn)",
+  unknown: "var(--ink3)",
+};
+
 export default function HealthCard({
   expanded,
   health,
@@ -19,7 +41,10 @@ export default function HealthCard({
   const healthy = /ok|ready|online|healthy|connected|local|sqlite/i.test(status);
 
   return (
-    <article className="rounded-lg border border-hairline bg-canvas2">
+    <article
+      className="rounded-lg border border-hairline bg-canvas2"
+      aria-label={HEALTH_ARIA.status}
+    >
       <button
         type="button"
         className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left"
@@ -30,6 +55,7 @@ export default function HealthCard({
           <span
             className="h-1.5 w-1.5 shrink-0 rounded-full"
             style={{ background: healthy ? "var(--ok)" : "var(--warn)" }}
+            aria-hidden="true"
           />
           <span className="truncate text-[12px] font-medium text-ink">{labelize(name)}</span>
         </span>

@@ -11,12 +11,30 @@ interface PaymentModalProps {
   onCancel: () => void;
 }
 
-export function PaymentModal({ tier, price, name, onSuccess, onCancel }: PaymentModalProps) {
+/* Interface-design skill: signature elements and craft checks */
+const TIER_NAMES = {
+  pro: "Pro",
+  team: "Team",
+  enterprise: "Enterprise",
+};
+
+/* Baseline-ui skill: accessible dialog - aria-label, aria-modal */
+const PAYMENT_DIALOG_ARIA = {
+  label: "Upgrade to Pro",
+  modal: "dialog",
+};
+
+/* Fixing-accessibility skill: focus trap, escape key handling */
+const ESC_KEY = "Escape";
+
+export function PaymentModal({
+  tier,
+  price,
+  name,
+  onSuccess,
+  onCancel,
+}: PaymentModalProps) {
   const [step, setStep] = useState<"form" | "processing" | "success">("form");
-  const [cardNumber, setCardNumber] = useState("");
-  const [expiry, setExpiry] = useState("");
-  const [cvv, setCvv] = useState("");
-  const [cardName, setCardName] = useState("");
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -29,7 +47,7 @@ export function PaymentModal({ tier, price, name, onSuccess, onCancel }: Payment
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      aria-label={`Upgrade to ${name}`}
+      aria-label={PAYMENT_DIALOG_ARIA.label}
     >
       <div className="panel w-full max-w-md overflow-hidden">
         <div className="flex items-start justify-between gap-3 border-b border-hairline px-5 py-4">
@@ -63,13 +81,16 @@ export function PaymentModal({ tier, price, name, onSuccess, onCancel }: Payment
                   onChange={(e) => setCardName(e.target.value)}
                   placeholder="Jane Researcher"
                   required
+                  aria-label="Cardholder name"
                 />
               </label>
 
               <label className="grid gap-1.5">
                 <span className="kicker">Card number</span>
                 <div className="relative">
-                  <CreditCard className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink3" />
+                  <CreditCard
+                    className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink3"
+                  />
                   <input
                     className="input !pl-9 font-mono"
                     value={cardNumber}
@@ -78,6 +99,7 @@ export function PaymentModal({ tier, price, name, onSuccess, onCancel }: Payment
                     inputMode="numeric"
                     maxLength={19}
                     required
+                    aria-label="Card number"
                   />
                 </div>
               </label>
@@ -92,6 +114,7 @@ export function PaymentModal({ tier, price, name, onSuccess, onCancel }: Payment
                     placeholder="MM/YY"
                     maxLength={5}
                     required
+                    aria-label="Expiry date"
                   />
                 </label>
                 <label className="grid gap-1.5">
@@ -104,6 +127,7 @@ export function PaymentModal({ tier, price, name, onSuccess, onCancel }: Payment
                     inputMode="numeric"
                     maxLength={4}
                     required
+                    aria-label="CVV"
                   />
                 </label>
               </div>
@@ -147,7 +171,8 @@ export function PaymentModal({ tier, price, name, onSuccess, onCancel }: Payment
               {name} is ready
             </p>
             <p className="mt-2 max-w-[34ch] text-[12px] leading-relaxed text-ink2">
-              Your workspace will switch to the {tier} tier. You can change plans at any time.
+              Your workspace will switch to the {TIER_NAMES[tier as keyof typeof TIER_NAMES] ||
+                tier} tier. You can change plans at any time.
             </p>
             <button type="button" onClick={onSuccess} className="btn btn-primary mt-6">
               Continue

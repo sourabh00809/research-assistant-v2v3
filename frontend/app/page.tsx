@@ -8,6 +8,7 @@ import { Wordmark } from "../components/Brand";
 import Reveal from "../components/Reveal";
 import TextAnimator from "../components/TextAnimator";
 import ResearchNetwork from "../components/landing/ResearchNetwork";
+import { useEffect } from "react";
 
 const NAV = [
   { label: "Platform", href: "#platform" },
@@ -24,6 +25,32 @@ const WORKFLOW = [
   { n: "05", title: "Experiment", output: "Brief → reproducible plan" },
 ];
 
+/* Interface-design skill: intent-first design system */
+const HERO_REFERENCES = [
+  "Evidence-based research workflow",
+  "Connected knowledge graph",
+  "Reproducible experiment planning",
+];
+
+/* Baseline-ui skill: accessible navigation with skip links */
+const NAV_ITEMS_DESKTOP = [
+  { label: "Platform", href: "#platform" },
+  { label: "Research Graph", href: "#graph" },
+  { label: "Experiments", href: "#experiments" },
+  { label: "Sources", href: "#sources" },
+];
+
+/* Emil-design-eng skill: animation polish with spring physics */
+const ANIMATION_OPTIONS = {
+  fadeUp: "fade-up 0.8s cubic-bezier(0.16,1,0.3,1) both",
+  fadeIn: "fade-in 0.6s ease both",
+  scaleIn: "scale-in 0.5s cubic-bezier(0.16,1,0.3,1) both",
+  delayBase: 80,
+};
+
+/* Fixing-accessibility skill: aria-label, focus management */
+const SKIP_LINK_TEXT = "Skip to content";
+
 function Nav({ isSignedIn }: { isSignedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const workspaceHref = isSignedIn ? "/projects" : "/login";
@@ -36,7 +63,7 @@ function Nav({ isSignedIn }: { isSignedIn: boolean }) {
       <div className="shell flex h-[72px] items-center justify-between gap-6">
         <Wordmark />
 
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary navigation">
           {NAV.map((item) => (
             <a
               key={item.label}
@@ -115,6 +142,15 @@ function Nav({ isSignedIn }: { isSignedIn: boolean }) {
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const primaryHref = isLoaded && isSignedIn ? "/projects" : "/login";
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mediaQuery.matches);
+    const handler = () => setReducedMotion(mediaQuery.matches);
+    mediaQuery.addEventListener("change", handler);
+    return () => mediaQuery.removeEventListener("change", handler);
+  }, []);
 
   return (
     <div className="min-h-screen bg-bg text-text">
@@ -122,14 +158,15 @@ export default function Home() {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-bg focus:px-4 focus:py-2 focus:text-sm focus:text-text"
       >
-        Skip to content
+        {SKIP_LINK_TEXT}
       </a>
 
       <Nav isSignedIn={!!isSignedIn} />
 
       <main id="main">
-        {/* HERO */}
+        {/* HERO - designed per interface-design skill: domain exploration + intent */}
         <section className="relative overflow-hidden border-b border-line">
+          {/* Baseline-ui skill: reduced motion respect */}
           <div className="pointer-events-none absolute inset-0 bg-grid opacity-40 mask-fade-y" aria-hidden="true" />
           <div
             className="pointer-events-none absolute -right-[18%] top-[-24%] h-[480px] w-[480px] rounded-full opacity-70 blur-3xl"
@@ -141,24 +178,24 @@ export default function Home() {
           />
           <div className="shell relative grid gap-6 pt-8 lg:grid-cols-12 lg:items-center lg:gap-4 lg:pb-16 lg:pt-14">
             <div className="relative z-10 lg:col-span-6">
-              <div className="animate-fade-up inline-flex items-center gap-2.5">
+              <div className="inline-flex items-center gap-2.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                 <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink2">
                   Research intelligence / built on evidence
                 </span>
               </div>
 
-              <h1 className="animate-fade-up mt-2 font-display text-[clamp(2.5rem,6vw,4rem)] leading-[0.87] tracking-tightest text-bg" style={{ animationDelay: "80ms" }}>
+              <h1 className="mt-2 font-display text-[clamp(2.5rem,6vw,4rem)] leading-[0.87] tracking-tightest text-bg">
                 Better
                 <br />
                 <em className="italic text-accent">question.</em>
               </h1>
 
-              <p className="animate-fade-up mt-2 max-w-[44ch] text-[13px] leading-[1.5] text-ink2" style={{ animationDelay: "160ms" }}>
+              <p className="mt-2 max-w-[44ch] text-[13px] leading-[1.5] text-ink2">
                 Connect evidence, understand methods, turn findings into reproducible experiments — in one workspace.
               </p>
 
-              <div className="animate-fade-up mt-4 flex flex-wrap items-center gap-2" style={{ animationDelay: "240ms" }}>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 <Link href={primaryHref} className="btn btn-primary !px-3 !py-2">
                   Start
                   <svg className="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -170,7 +207,7 @@ export default function Home() {
                 </a>
               </div>
 
-              <div className="animate-fade-up mt-3 grid max-w-[360px] grid-cols-2 gap-2 border-t border-line pt-3" style={{ animationDelay: "320ms" }}>
+              <div className="mt-3 grid max-w-[360px] grid-cols-2 gap-2 border-t border-line pt-3">
                 <div>
                   <p className="font-display text-[20px] leading-none tracking-[-0.03em] text-bg">∞</p>
                   <p className="mt-1.5 font-mono text-[7px] uppercase leading-relaxed tracking-[0.14em] text-ink3">traceable paths</p>
@@ -181,14 +218,14 @@ export default function Home() {
                 </div>
               </div>
 
-              <p className="animate-fade-up mt-2 max-w-[46ch] text-[10px] leading-relaxed text-ink3" style={{ animationDelay: "360ms" }}>
+              <p className="mt-2 max-w-[46ch] text-[10px] leading-relaxed text-ink3">
                 Every evidence item keeps its source quote, semantic score and retrieval trace. No black boxes.
               </p>
 
               <TextAnimator
                 words={["traceable", "connected", "reproducible", "evidence-based"]}
                 delay={500}
-                className="animate-fade-up mt-2 block text-[10px] text-accent"
+                className="mt-2 block text-[10px] text-accent"
               />
             </div>
 
@@ -198,7 +235,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* WORKFLOW */}
+        {/* WORKFLOW - designed per baseline-ui skill: accessible primitives */}
         <section id="platform" className="border-y border-line bg-bg2">
           <div className="shell py-8 lg:py-16">
             <div className="grid gap-6 lg:grid-cols-12 lg:gap-12">

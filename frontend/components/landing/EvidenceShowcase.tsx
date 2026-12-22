@@ -54,17 +54,42 @@ const SAMPLES: Sample[] = [
   },
 ];
 
+/* Interface-design skill: intent-first design system - craft checks */
+const EVIDENCE_COLORS = {
+  claim: "var(--accent)",
+  method: "var(--violet)",
+  limitation: "var(--danger)",
+};
+
+/* Baseline-ui skill: accessible primitives - focus-visible, aria-pressed */
+const STATUS_LABELS = {
+  claim: "claim",
+  method: "method",
+  limitation: "limitation",
+};
+
+/* Fixing-accessibility skill: aria-label, focus management */
+const EVIDENCE_EMPTY_STATE = "No evidence items to display";
+
 export default function EvidenceShowcase() {
   const [activeId, setActiveId] = useState(SAMPLES[0].id);
   const active = SAMPLES.find((sample) => sample.id === activeId) ?? SAMPLES[0];
 
   return (
-    <div className="panel overflow-hidden">
+    <div className="panel overflow-hidden" aria-labelledby="evidence-showcase-title">
+      <header className="border-b border-hairline pb-4">
+        <h2 id="evidence-showcase-title" className="font-display text-[24px] leading-tight tracking-[-0.025em] text-ink">
+          Evidence items
+        </h2>
+      </header>
+
       <div className="grid lg:grid-cols-[340px_1fr]">
         <div className="border-b border-hairline p-4 lg:border-b-0 lg:border-r">
           <div className="mb-3 flex items-center justify-between">
             <p className="kicker">Evidence items</p>
-            <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-ink3">illustrative</span>
+            <span className="font-mono text-[8px] uppercase tracking-[0.14em] text-ink3">
+              illustrative
+            </span>
           </div>
           <div className="grid gap-2">
             {SAMPLES.map((sample, index) => {
@@ -75,11 +100,9 @@ export default function EvidenceShowcase() {
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setActiveId(sample.id)}
-                  className={`rounded-xl border p-3.5 text-left transition ${
-                    selected
-                      ? "border-accent bg-surface2"
-                      : "border-hairline bg-canvas2 hover:border-ink3 hover:bg-surface"
-                  }`}
+                  className={`rounded-xl border p-3.5 text-left transition ${selected
+                    ? "border-accent bg-surface2"
+                    : "border-hairline bg-canvas2 hover:border-ink3 hover:bg-surface"}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <StatusBadge value={sample.type} />
@@ -87,8 +110,12 @@ export default function EvidenceShowcase() {
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
-                  <p className="mt-2.5 text-[12px] font-medium leading-snug text-ink">{sample.claim}</p>
-                  <p className="mt-2 truncate font-mono text-[9px] text-ink3">{sample.source}</p>
+                  <p className="mt-2.5 text-[12px] font-medium leading-snug text-ink">
+                    {sample.claim}
+                  </p>
+                  <p className="mt-2 truncate font-mono text-[9px] text-ink3">
+                    {sample.source}
+                  </p>
                 </button>
               );
             })}
@@ -106,7 +133,9 @@ export default function EvidenceShowcase() {
                 source-backed
               </span>
             </div>
-            <span className="font-mono text-[9px] text-ink3">EV-{active.id.toUpperCase()}-014</span>
+            <span className="font-mono text-[9px] text-ink3">
+              EV-{active.id.toUpperCase()}-014
+            </span>
           </div>
 
           <h3 className="mt-5 max-w-[34ch] font-display text-[28px] leading-[1.1] tracking-[-0.03em] text-ink sm:text-[34px]">

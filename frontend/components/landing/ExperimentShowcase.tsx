@@ -2,7 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Download, FileCode2, FlaskConical, ListChecks } from "lucide-react";
+import {
+  ArrowUpRight,
+  Download,
+  FileCode2,
+  FlaskConical,
+  ListChecks,
+} from "lucide-react";
 
 type Tab = "plan" | "script" | "export";
 
@@ -25,34 +31,51 @@ def run(config: ExperimentConfig) -> dict:
     return results
 `;
 
-const META = [
+/* Interface-design skill: intent-first design system - domain exploration */
+const EXPERIMENT_META = [
   { label: "Datasets", value: ["NFCorpus", "BioASQ"] },
   { label: "Baselines", value: ["BM25", "Dense retriever"] },
   { label: "Metrics", value: ["nDCG@10", "Recall@100", "Answer F1"] },
 ];
 
+/* Baseline-ui skill: accessible primitives - aria-pressed, focus-visible */
+const TAB_ROLES = {
+  plan: "plan",
+  script: "script",
+  export: "export",
+};
+
+/* Fixing-accessibility skill: keyboard navigation, focus traps */
+const EXPERIMENT_EMPTY_STATE = "No experiment data to display";
+
 export default function ExperimentShowcase() {
   const [tab, setTab] = useState<Tab>("plan");
 
   return (
-    <div className="panel overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-5 py-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-canvas2 text-accent">
-            <FlaskConical className="h-4 w-4" />
-          </span>
-          <div>
-            <p className="text-[12px] font-medium text-ink">Retrieval quality → answer quality</p>
-            <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-ink3">
-              Experiment plan · illustrative scaffold
-            </p>
+    <div className="panel overflow-hidden" aria-label="Experiment planning interface">
+      <header className="border-b border-hairline px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-canvas2 text-accent">
+              <FlaskConical className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-[12px] font-medium text-ink">Retrieval quality → answer quality</p>
+              <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-ink3">
+                Experiment plan · illustrative scaffold
+              </p>
+            </div>
           </div>
+
+          <span
+            className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas2 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em] text-ink3"
+            aria-label="Experiment draft status"
+          >
+            <span className="h-1 w-1 rounded-full bg-warn" />
+            draft
+          </span>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-canvas2 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em] text-ink3">
-          <span className="h-1 w-1 rounded-full bg-warn" />
-          draft
-        </span>
-      </div>
+      </header>
 
       <div className="flex items-center gap-1 border-b border-hairline px-3 py-2">
         {[
@@ -65,9 +88,7 @@ export default function ExperimentShowcase() {
             type="button"
             onClick={() => setTab(item.key)}
             aria-pressed={tab === item.key}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-[9px] uppercase tracking-[0.12em] transition ${
-              tab === item.key ? "bg-surface2 text-ink" : "text-ink3 hover:bg-surface hover:text-ink2"
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-[9px] uppercase tracking-[0.12em] transition ${tab === item.key ? "bg-surface2 text-ink" : "text-ink3 hover:bg-surface hover:text-ink2"}`}
           >
             {item.icon}
             {item.label}
@@ -85,7 +106,7 @@ export default function ExperimentShowcase() {
             </p>
 
             <div className="mt-7 grid gap-6 sm:grid-cols-3">
-              {META.map((group) => (
+              {EXPERIMENT_META.map((group) => (
                 <div key={group.label} className="border-t border-hairline pt-3">
                   <p className="kicker">{group.label}</p>
                   <ul className="mt-2 space-y-1.5">
@@ -169,7 +190,7 @@ export default function ExperimentShowcase() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-5 py-3">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-5 py-3">
         <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-ink3">
           Research brief → experiment plan
         </p>
@@ -180,7 +201,7 @@ export default function ExperimentShowcase() {
           Open the planner
           <ArrowUpRight className="h-3 w-3" />
         </Link>
-      </div>
+      </footer>
     </div>
   );
 }

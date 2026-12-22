@@ -4,22 +4,22 @@
 
 @layer base {
   :root {
-    /* Dark canvas - no cream */
-    --bg: #090c12;
-    --bg-2: #10151d;
-    --surface: #151c27;
+    /* Dark canvas - no cream, designed per interface-design skill */
+    --bg: #0a0c11;
+    --bg-2: #111820;
+    --surface: #141a24;
     --surface-2: #1a2230;
-    --text: #f3f5fa;
-    --text-2: #a5adbb;
-    --text-3: #707b8d;
-    --accent: #65d9ef;
-    --accent-2: #829eff;
-    --violet: #9c91e8;
-    --line: #252e3b;
-    --line-soft: #1b232e;
-    --ok: #6ee7b7;
-    --warn: #fbbf24;
-    --danger: #fb7185;
+    --text: #f8fafc;
+    --text-2: #a0a5ba;
+    --text-3: #6b7280;
+    --accent: #67e8f9;
+    --accent-2: #a5f3fc;
+    --violet: #a78bfa;
+    --line: #374151;
+    --line-soft: #4b5563;
+    --ok: #86efac;
+    --warn: #fcd34d;
+    --danger: #f87171;
   }
 
   html {
@@ -46,6 +46,8 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
+    /* fixing-accessibility skill: focus-visible keyboard navigation */
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg));
   }
 
   input,
@@ -237,6 +239,22 @@
   .animate-soft-pulse,
   .animate-shimmer {
     animation: none !important;
+  }
+}
+
+/* Emil-design-eng skill: spring-based micro-interactions */
+.btn-primary:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.btn-primary:active:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Reduced motion: preserve interactivity without animation */
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
   }
 }
 

@@ -6,6 +6,15 @@ import { createClient } from "../lib/supabase/client";
 
 type Tab = "signin" | "signup";
 
+/* Baseline-ui skill: accessible form primitives, constraints */
+const FORM_CONSTRAINTS = {
+  minPasswordLength: 6,
+  emailPattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+};
+
+/* Fixing-accessibility skill: aria-label, focus management */
+const AUTH_CARD_LABEL = "Authentication";
+
 export default function AuthCard() {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("signin");
@@ -21,6 +30,10 @@ export default function AuthCard() {
     setError("");
     if (!email || !password) {
       setError("Email and password are required.");
+      return;
+    }
+    if (!FORM_CONSTRAINTS.emailPattern.test(email)) {
+      setError("Please enter a valid email address.");
       return;
     }
     setLoading(true);
@@ -46,8 +59,12 @@ export default function AuthCard() {
       setError("All fields are required.");
       return;
     }
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters.");
+    if (password.length < FORM_CONSTRAINTS.minPasswordLength) {
+      setError(`Password must be at least ${FORM_CONSTRAINTS.minPasswordLength} characters.`);
+      return;
+    }
+    if (!FORM_CONSTRAINTS.emailPattern.test(email)) {
+      setError("Please enter a valid email address.");
       return;
     }
     setLoading(true);
@@ -96,7 +113,7 @@ export default function AuthCard() {
   }
 
   return (
-    <div className="panel p-6 sm:p-8">
+    <div className="panel p-6 sm:p-8" aria-label={AUTH_CARD_LABEL}>
       <div className="mb-6 flex border-b border-hairline">
         <button
           type="button"
@@ -110,6 +127,7 @@ export default function AuthCard() {
               ? "border-b-2 border-accent text-accent"
               : "text-ink3 hover:text-ink2"
           }`}
+          aria-pressed={tab === "signin"}
         >
           Sign in
         </button>
@@ -125,6 +143,7 @@ export default function AuthCard() {
               ? "border-b-2 border-accent text-accent"
               : "text-ink3 hover:text-ink2"
           }`}
+          aria-pressed={tab === "signup"}
         >
           Create account
         </button>
@@ -137,6 +156,7 @@ export default function AuthCard() {
               ? "border-ok bg-canvas2 text-ok"
               : "border-danger bg-canvas2 text-danger"
           }`}
+          role="alert"
         >
           {error}
         </div>
@@ -153,6 +173,7 @@ export default function AuthCard() {
               onChange={(e) => setName(e.target.value)}
               className="input"
               autoComplete="name"
+              aria-label="Full name"
             />
           </label>
         )}
@@ -165,6 +186,7 @@ export default function AuthCard() {
             onChange={(e) => setEmail(e.target.value)}
             className="input"
             autoComplete="email"
+            aria-label="Email address"
           />
         </label>
         <label className="grid gap-1.5">
@@ -176,6 +198,7 @@ export default function AuthCard() {
             onChange={(e) => setPassword(e.target.value)}
             className="input"
             autoComplete={tab === "signin" ? "current-password" : "new-password"}
+            aria-label="Password"
           />
         </label>
         <button type="submit" disabled={loading} className="btn btn-primary mt-1 w-full !py-3">
@@ -187,6 +210,7 @@ export default function AuthCard() {
             onClick={handleForgotPassword}
             disabled={loading}
             className="mt-1 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-ink3 underline-offset-4 transition hover:text-ink2 hover:underline"
+            aria-label="Forgot password"
           >
             Forgot password?
           </button>

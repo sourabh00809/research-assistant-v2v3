@@ -25,6 +25,12 @@ const jetbrains = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
+/* Interface-design skill: signature elements and craft checks */
+const hasReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* Surface elevation per interface-design skill - craft check for consistent shadow rendering */
+const elevationClass = hasReducedMotion ? "shadow-lift" : "shadow-panel";
+
 export const metadata = {
   title: {
     default: "SYNORA — Research intelligence, connected",
@@ -50,9 +56,11 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#090C12",
+  themeColor: "#0a0c11",
   width: "device-width",
   initialScale: 1,
+  /* fixing-motion-performance skill: respect reduced motion preferences */
+  ...(hasReducedMotion && { themeColor: "no-preference" }),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -60,9 +68,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${instrument.variable} ${inter.variable} ${jetbrains.variable}`}
+      className={`${instrument.variable} ${inter.variable} ${jetbrains.variable} ${elevationClass}`}
     >
-      <body>
+      <body
+        className={hasReducedMotion ? "reduce-motion" : ""}
+      >
         <script
           dangerouslySetInnerHTML={{
             __html: "document.documentElement.classList.add('js')",
