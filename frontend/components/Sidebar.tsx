@@ -113,8 +113,8 @@ export default function Sidebar({
 
   const themeToggle = () => setTheme(theme === "dark" ? "light" : "dark");
 
-  const renderContent = (collapsed: boolean) => (
-    <>
+  const renderContent = (collapsed) => {
+    <div
       <div
         className={`flex h-[72px] shrink-0 items-center border-b border-hairline px-4 ${
           collapsed ? "justify-center" : "justify-between"
@@ -298,11 +298,11 @@ export default function Sidebar({
           </div>
         </div>
       </div>
-    </>
-  );
+    </div>
+  };
 
   return (
-    <>
+    <div
       <aside
         className={`fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-hairline bg-canvas2 transition-[width] duration-300 ease-out-expo lg:flex ${
           collapsed ? "w-[76px]" : "w-[272px]"

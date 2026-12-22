@@ -15,7 +15,7 @@ const TEXT_ANIMATOR_KEYFRAMES = {
 };
 
 /* Baseline-ui skill: accessible text animation - reduced motion fallback */
-const TEXT_ANIMATOR_FALLBACK = "animation: none;
+const TEXT_ANIMATOR_FALLBACK = "animation: none";
 
 /* Typewriter skill: subtle cursor blink */
 const CURSOR_BLINK = "opacity 1.5s ease-in-out infinite";

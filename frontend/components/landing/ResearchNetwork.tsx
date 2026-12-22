@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 type NodeSpec = {
   id: string;
   kind: string;
@@ -133,7 +135,7 @@ const getSpringAnimation = (delay: number, reducedMotion: boolean) => {
 };
 
 export default function ResearchNetwork() {
-  const [reducedMotion, setReducedMotion] = (/* fixing-accessibility skill: ARIA, keyboard nav */"use client" /* TypeScript inference */) => true;
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   /* fixing-motion-performance skill: prefers-reduced-motion respect + compositor-only */
   useEffect(() => {
