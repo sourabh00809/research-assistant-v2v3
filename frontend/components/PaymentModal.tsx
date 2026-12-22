@@ -35,6 +35,50 @@ export function PaymentModal({
   onCancel,
 }: PaymentModalProps) {
   const [step, setStep] = useState<"form" | "processing" | "success">("form");
+  const [isOpen, setIsOpen] = useState(true);
+
+  /* fixing-accessibility skill: escape key handling */
+  useEffect(() => {
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isOpen) {
+        onCancel();
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [isOpen, onCancel]);
+
+  /* fixing-accessibility skill: focus trap */
+  useEffect(() => {
+    const focusableSelectors = [
+      'button[aura-label]',
+      'input',
+      'select',
+      'textarea',
+    ].join(",");
+    const focusableElements = document.querySelectorAll<HTMLElement>(focusableSelectors);
+    const firstFocusable = focusableElements[0] as HTMLElement;
+    const lastFocusable = focusableElements[focusableElements.length - 1] as HTMLElement;
+
+    const handleKeydown = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+
+      if (e.shiftKey) {
+        if (document.activeElement === firstFocusable) {
+          e.preventDefault();
+          lastFocusable.focus();
+        }
+      } else {
+        if (document.activeElement === lastFocusable) {
+          e.preventDefault();
+          firstFocusable.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeydown);
+    return () => document.removeEventListener("keydown", handleKeydown);
+  }, []);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
